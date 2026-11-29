@@ -1,1 +1,1211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Sovereignty Sandbox</title>
+<meta name="description" content="Why AI sovereignty matters, how the UAE is building it layer by layer, and a tool to build your own AI stack.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Briefing look shared with the Resilience Intelligence System: warm paper, ink, one navy accent, a little gold.
+   Newsreader for display, Inter for text, IBM Plex Mono for figures. Flat, still, no decoration. */
+:root{
+  --bg:#F5F2EC; --bg-2:#EFEBE2; --panel:#FCFBF7; --panel-3:#F1EDE4;
+  --line:#E5DFD2; --line-2:#D3CAB8;
+  --ink:#1E2632; --muted:#5C6675; --faint:#8F8A80;
+  --accent:#1C3F6E; --accent-soft:rgba(28,63,110,.08); --gold:#9A7B43;
+  --crit:#B5392B; --high:#BE7322; --good:#2E8765;
+  --display:"Newsreader",Georgia,serif; --ui:"Inter",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;}
+body{background:var(--bg); color:var(--ink); font-family:var(--ui); font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased;}
+.wrap{max-width:1160px; margin:0 auto; padding:0 24px;}
+a{color:var(--accent); text-decoration:underline; text-underline-offset:2px; text-decoration-thickness:1px; text-decoration-color:rgba(28,63,110,.4);}
+a:hover{text-decoration-color:var(--accent);}
+.mono{font-family:var(--mono); font-variant-numeric:tabular-nums;}
+h1,h2,h3{font-family:var(--display); font-weight:500; margin:0; text-wrap:balance; letter-spacing:-0.01em;}
+h4{font-family:var(--ui); font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--faint); margin:16px 0 5px; font-weight:600;}
+p{margin:0;} ul{margin:0;}
+button,select{font-family:inherit; cursor:pointer;}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+.label{font-size:11px; letter-spacing:.14em; text-transform:uppercase; font-weight:600; color:var(--gold);}
+.lbl{font-size:11px; letter-spacing:.12em; text-transform:uppercase; font-weight:600; color:var(--faint);}
+.panel{background:var(--panel); border:1px solid var(--line-2); border-radius:6px;}
+.src{font-size:12.5px; color:var(--muted);}
+.note{font-size:12.5px; color:var(--faint); margin-top:12px;}
+.track{height:6px; background:var(--panel-3); border-radius:3px; overflow:hidden; border:1px solid var(--line);}
+.track i{display:block; height:100%; background:var(--accent); transition:width .3s ease;}
+.tag{display:inline-block; font-size:11px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; padding:2px 8px; border-radius:3px; border:1px solid currentColor; white-space:nowrap;}
+.tag.High{color:var(--crit);} .tag.Medium{color:var(--high);} .tag.Low{color:var(--good);}
+.chip{display:inline-block; font-size:12px; padding:2px 9px; border:1px solid var(--line-2); border-radius:11px; color:var(--muted); background:var(--bg);}
+.chips{display:flex; flex-wrap:wrap; gap:5px; margin-top:8px;}
+.go{display:inline-block; font-size:14px; font-weight:600; padding:10px 18px; border-radius:4px; background:var(--accent); color:#FBF9F4; text-decoration:none; border:1px solid var(--accent);}
+.go.alt{background:none; color:var(--accent);}
 
+/* header */
+header{position:sticky; top:0; z-index:20; background:rgba(245,242,236,.97); border-bottom:1px solid var(--line);}
+.bar{display:flex; align-items:center; justify-content:space-between; gap:8px 20px; min-height:58px; flex-wrap:wrap; padding-top:6px; padding-bottom:6px;}
+.brand{font-family:var(--display); font-size:17px; font-weight:600; white-space:nowrap;}
+.brand small{display:block; font-family:var(--ui); font-size:10px; letter-spacing:.13em; text-transform:uppercase; color:var(--faint); font-weight:500; margin-top:1px;}
+nav{display:flex; gap:2px; overflow-x:auto; align-items:center;}
+nav button{border:0; background:none; padding:8px 12px; font-size:13.5px; color:var(--muted); border-bottom:2px solid transparent; white-space:nowrap; font-weight:500;}
+nav button b{font-family:var(--mono); font-weight:500; color:var(--gold); margin-right:6px; font-size:12px;}
+nav button:hover{color:var(--ink);}
+nav button.on{color:var(--accent); border-bottom-color:var(--accent); font-weight:600;}
+.navsep{width:1px; height:16px; background:var(--line-2); margin:0 10px; flex:none;}
+nav button.sec{font-size:12.5px; color:var(--faint); font-weight:400;}
+nav button.sec:hover{color:var(--ink);}
+nav button.sec.on{color:var(--accent); font-weight:600;}
+.stale{background:#F3E9D6; border-bottom:1px solid var(--line-2); font-size:14px; padding:10px 24px; text-align:center;}
+footer{border-top:1px solid var(--line); padding:22px 0 40px; font-size:12.5px; color:var(--faint); margin-top:40px;}
+
+.view{display:none;} .view.on{display:block;}
+section{padding:36px 0; border-top:1px solid var(--line);}
+.head{padding:30px 0 20px;}
+.head h1{font-size:clamp(28px,3.8vw,42px); line-height:1.1; margin-top:10px; max-width:22ch;}
+.head .deck{font-size:16.5px; color:var(--muted); margin-top:14px; max-width:68ch;}
+.head.tight{padding:22px 0 12px;} .head.tight h1{font-size:clamp(24px,2.8vw,31px); max-width:none; margin-top:6px;} .head.tight .deck{font-size:14.5px; margin-top:6px; max-width:none;}
+.sh{margin-bottom:18px; max-width:76ch;} .sh h2{font-size:clamp(22px,2.6vw,28px); line-height:1.15;} .sh p{color:var(--muted); margin-top:8px;}
+.next{display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; padding:20px 22px; margin:8px 0 0;}
+.next p{font-family:var(--display); font-size:20px;}
+
+/* part 1 */
+.path{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:26px;}
+.path button{text-align:left; padding:14px 16px; border:1px solid var(--line-2); border-radius:6px; background:var(--panel); color:var(--ink); display:grid; grid-template-columns:auto 1fr; gap:2px 12px;}
+.path button:hover{border-color:var(--accent);}
+.path button i{grid-row:1 / 3; font-style:normal; font-family:var(--display); font-size:30px; line-height:1; color:var(--gold);}
+.path button b{font-size:15px;} .path button span{font-size:13px; color:var(--muted);}
+.path button.here{border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent);}
+.q4{display:grid; grid-template-columns:repeat(4,1fr); border:1px solid var(--line-2); border-radius:6px; background:var(--panel);}
+.q4 div{padding:14px 16px; border-right:1px solid var(--line);} .q4 div:last-child{border-right:0;}
+.q4 b{display:block; font-family:var(--display); font-size:18px; font-weight:600;} .q4 span{font-size:13px; color:var(--muted);}
+.why{display:grid; grid-template-columns:1fr 1fr; border:1px solid var(--line-2); border-radius:6px; background:var(--panel);}
+.why article{padding:18px 22px; border-bottom:1px solid var(--line); border-right:1px solid var(--line);}
+.why article:nth-child(2n){border-right:0;} .why article:nth-last-child(-n+2){border-bottom:0;}
+.why h3{font-size:19px; margin-bottom:6px;} .why p{font-size:14.5px; color:var(--muted);}
+.why .eg{margin-top:9px; padding-top:9px; border-top:1px dashed var(--line-2); font-size:13.5px; color:var(--ink);}
+.why.three{grid-template-columns:repeat(3,1fr);} .why.three article{border-bottom:0; border-right:1px solid var(--line);} .why.three article:last-child{border-right:0;}
+.why .dir{font-size:11px; letter-spacing:.12em; text-transform:uppercase; font-weight:600; color:var(--gold); margin-bottom:4px;}
+.hgrid{display:grid; grid-template-columns:minmax(0,1.15fr) minmax(320px,1fr); gap:20px; align-items:stretch;}
+.cbars{display:grid; gap:6px; margin-bottom:16px;}
+.cbar{display:grid; grid-template-columns:120px 1fr 48px; gap:12px; align-items:center; background:none; border:0; padding:5px 8px; border-radius:4px; text-align:left; color:var(--ink); font-size:14px;}
+.cbar:hover{background:var(--panel);} .cbar.on{background:var(--panel); box-shadow:inset 0 0 0 1px var(--line-2);} .cbar.on b{color:var(--accent);}
+.cbar .track{height:12px; border-radius:2px; position:relative; overflow:visible; background:repeating-linear-gradient(135deg,var(--panel-3) 0 5px,var(--bg) 5px 10px);}
+.cbar .track i{border-radius:2px 0 0 2px;} .cbar .mono{text-align:right; font-size:14px;}
+.cbar.none b,.cbar.none .mono{color:var(--faint); font-weight:400;} .cbar.none{cursor:default;}
+.cmap{overflow:hidden;}
+.cmap .r{display:grid; grid-template-columns:1.3fr repeat(3,1fr); border-bottom:1px solid var(--line); align-items:stretch;}
+.cmap .r:last-child{border-bottom:0;}
+.cmap .r > span{padding:7px 12px; font-size:13.5px; display:flex; align-items:center;}
+.cmap .hd{background:var(--bg-2);} .cmap .hd button{background:none; border:0; padding:8px 6px; font-size:12.5px; font-weight:600; color:var(--muted); border-bottom:2px solid transparent;}
+.cmap .hd button.on{color:var(--accent); border-bottom-color:var(--accent);}
+.cmap .c{display:flex; align-items:center; justify-content:center; border-left:1px solid var(--line); background:none; border-top:0; border-right:0; border-bottom:0; padding:6px;}
+.cmap .c.on{background:var(--accent-soft);}
+.dot{width:26px; height:12px; border-radius:6px; border:1.5px solid var(--accent); display:inline-block; flex:none;}
+.dot.s2{background:var(--accent);} .dot.s1{background:linear-gradient(90deg,var(--accent) 50%,transparent 50%);} .dot.s0{border-style:dashed; border-color:var(--faint);}
+.keyrow{display:flex; flex-wrap:wrap; gap:6px 18px; font-size:12px; color:var(--muted); margin-top:10px; align-items:center;}
+.keyrow span{display:inline-flex; align-items:center; gap:6px;}
+.cside{padding:20px 22px;} .cside h3{font-size:23px;} .cside .big{font-family:var(--display); font-size:40px; font-weight:600; color:var(--accent); line-height:1;}
+.cside .hdr{display:flex; justify-content:space-between; align-items:flex-end; gap:12px; padding-bottom:10px; border-bottom:1px solid var(--line);}
+.cside p{font-size:14px;} .gap{border-left:3px solid var(--high); padding:1px 0 3px 11px; margin:0 0 11px;} .gap b{display:block; font-size:13.5px;} .gap p{font-size:13.5px; color:var(--muted);} .gap .src{font-size:12px;}
+.pull{border-left:3px solid var(--gold); padding:2px 0 2px 18px; font-family:var(--display); font-size:20px; line-height:1.35; margin:0 0 18px; max-width:70ch;}
+.pull small{display:block; font-family:var(--ui); font-size:12.5px; color:var(--muted); margin-top:6px;}
+
+/* part 2: explorer */
+.xbar{display:flex; flex-wrap:wrap; gap:12px 26px; align-items:center; margin:0 0 12px;}
+.xtry{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 10px;}
+.trychip{font-size:12.5px; padding:5px 12px; border:1px solid var(--line-2); border-radius:14px; background:var(--panel); color:var(--accent); font-weight:600;}
+.trychip:hover{border-color:var(--accent);}
+.trychip.on{background:var(--accent); border-color:var(--accent); color:#FBF9F4;}
+.trymore{font-size:12px; color:var(--faint);}
+.xexplain{font-size:13px; color:var(--muted); margin:0 0 16px; max-width:80ch; min-height:1px;}
+.st1{color:var(--muted);} .st2{color:var(--accent); font-weight:600;} .st0{color:var(--high);}
+.xname b::after{content:'\203A'; color:var(--line-2); margin-left:7px; font-weight:400; transition:color .15s;}
+.xname:hover b::after,.xrow.sel .xname b::after{color:var(--accent);}
+.xctl{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+.seg{display:inline-flex; border:1px solid var(--line-2); border-radius:4px; overflow:hidden; background:var(--panel);}
+.seg button{font-size:13px; padding:6px 12px; border:0; border-right:1px solid var(--line); background:none; color:var(--muted);}
+.seg button:last-child{border-right:0;} .seg button.on{background:var(--accent); color:#FBF9F4;}
+select.pick{font-size:13px; padding:6px 10px; border:1px solid var(--line-2); border-radius:4px; background:var(--panel); color:var(--ink); max-width:270px;}
+select.pick.on{border-color:var(--crit); color:var(--crit); font-weight:600;}
+.xgrid{display:grid; grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr); gap:28px; align-items:start;}
+.xhead{display:grid; grid-template-columns:156px 1fr; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; font-weight:600; color:var(--faint); margin-bottom:8px;}
+.xhead div{display:flex; justify-content:space-between; padding:0 12px;} .xhead div span:first-child{color:var(--accent);}
+.xmap{border:1px solid var(--line-2); border-radius:6px; background:var(--panel); overflow:hidden;}
+.xrow{display:grid; grid-template-columns:156px 1fr; border-bottom:1px solid var(--line); min-height:60px;}
+.xrow:last-child{border-bottom:0;}
+.xname{text-align:left; background:none; border:0; border-right:1px solid var(--line); padding:12px 12px 12px 16px; color:var(--ink); display:flex; flex-direction:column; justify-content:center;}
+.xname b{font-family:var(--display); font-size:15px; font-weight:600; line-height:1.2;} .xname .st{font-size:11px; color:var(--muted); margin-top:2px;}
+.xname:hover b,.xrow.sel .xname b{color:var(--accent); text-decoration:underline; text-underline-offset:3px;}
+.xbody{display:grid; grid-template-columns:minmax(96px,var(--u)) 1fr;}
+.xu,.xf{display:flex; flex-wrap:wrap; gap:7px; padding:11px 13px; align-content:center;}
+.xu{background:rgba(28,63,110,.075); border-right:2px solid var(--accent);}
+.xrow.lv0 .xu{background:none; border-right:2px dashed var(--line-2);}
+.pill{text-align:left; font-size:12.5px; line-height:1.25; padding:5px 12px; border-radius:13px; border:1px solid var(--line-2); background:var(--panel); color:var(--ink); display:inline-flex; align-items:center; transition:opacity .15s;}
+.pill:hover{border-color:var(--ink);} .pill{overflow-wrap:break-word; max-width:100%;}
+.pill.f{box-shadow:inset 3px 0 0 var(--line-2); padding-left:10px;}
+.pill.sel{outline:2px solid var(--accent); outline-offset:1px;}
+.pill.none{border-style:dashed; color:var(--faint); background:none; cursor:default;}
+.pill.u.local{background:var(--accent); border-color:var(--accent); color:#FBF9F4;}
+.pill.u.jv{background:var(--panel); color:var(--accent); border:1.5px solid var(--accent); font-weight:600;}
+.pill.u.inv{background:none; color:var(--muted); border:1.5px dashed var(--faint);}
+.pill.u.gov{background:none; color:var(--gold); border:1.5px solid var(--gold); font-weight:600;}
+.lens-risk .pill.f.High{box-shadow:inset 3px 0 0 var(--crit); border-color:var(--crit);} .lens-risk .pill.f.Medium{box-shadow:inset 3px 0 0 var(--high);} .lens-risk .pill.f.Low{box-shadow:inset 3px 0 0 var(--good);}
+.lens-country .pill.g-US{box-shadow:inset 3px 0 0 #1C3F6E;} .lens-country .pill.g-China{box-shadow:inset 3px 0 0 #B5392B;} .lens-country .pill.g-Europe{box-shadow:inset 3px 0 0 #2E8765;} .lens-country .pill.g-Asia{box-shadow:inset 3px 0 0 #9A7B43;} .lens-country .pill.g-Other{box-shadow:inset 3px 0 0 #8F8A80;}
+.lens-risk .pill.u,.lens-country .pill.u{opacity:.6;}
+.dim .pill{opacity:.25;} .dim .pill.keep{opacity:1;}
+.stress .pill{opacity:.28;}
+.stress .pill.hit{opacity:1; border-color:var(--crit); box-shadow:inset 3px 0 0 var(--crit); background:#FBEDEA;}
+.stress .pill.knock{opacity:1; border-color:var(--high); box-shadow:inset 3px 0 0 var(--high); background:#FBF3E6;}
+.stress .pill.u.hit,.stress .pill.u.knock{box-shadow:none; outline:2.5px solid var(--crit); outline-offset:1px;}
+.stress .pill.u.knock{outline-color:var(--high);}
+.stress .pill.u.local.hit,.stress .pill.u.local.knock{background:var(--accent);} .stress .pill.u.jv.hit,.stress .pill.u.jv.knock{background:var(--panel);} .stress .pill.u.inv.hit,.stress .pill.u.inv.knock,.stress .pill.u.gov.hit,.stress .pill.u.gov.knock{background:none;}
+.xmap.stress .xrow.hitrow .xname{box-shadow:inset 4px 0 0 var(--crit);} .xmap.stress .xrow.knockrow .xname{box-shadow:inset 4px 0 0 var(--high);}
+.xfoot{display:flex; justify-content:space-between; gap:8px 18px; flex-wrap:wrap; align-items:center; margin-top:8px;}
+.xacross{display:flex; flex-wrap:wrap; gap:5px; align-items:center;}
+.xlegend{display:flex; flex-wrap:wrap; gap:6px 12px; font-size:11.5px; color:var(--muted); align-items:center;}
+.xlegend span{display:inline-flex; align-items:center; gap:6px;}
+.xlegend i{display:inline-block; width:8px; height:8px; border-radius:50%;}
+.kp{display:inline-block; width:18px; height:10px; border-radius:6px; background:var(--accent); border:1.5px solid var(--accent);}
+.kp.jv{background:var(--panel);} .kp.inv{background:none; border:1.5px dashed var(--faint);} .kp.gov{background:none; border-color:var(--gold);}
+.xside{position:sticky; top:76px; align-self:start; max-height:calc(100vh - 96px); overflow:auto; padding:26px 26px;}
+.xside h3{font-size:22px; line-height:1.2;} .xside .sub{color:var(--muted); font-size:13.5px; margin-top:4px;}
+.xside .hdr{display:flex; justify-content:space-between; gap:12px; align-items:flex-start;}
+.xside p,.xside li{font-size:14px; line-height:1.5;} .xside ul{padding-left:18px; display:grid; gap:7px;}
+.xside h4{margin:18px 0 6px;}
+.back{font-size:12.5px; background:none; border:0; padding:0; color:var(--accent); text-decoration:underline; text-underline-offset:3px; margin-bottom:10px; display:block;}
+.plink{display:flex; justify-content:space-between; gap:10px; width:100%; text-align:left; background:none; border:0; border-bottom:1px solid var(--line); padding:7px 0; font-size:13.5px; color:var(--ink); align-items:center;}
+.plink:hover{color:var(--accent);} .plink small{color:var(--muted); font-size:12px;}
+.levers{display:grid; gap:6px; margin-top:6px;}
+.lever{display:grid; grid-template-columns:26px 1fr auto; gap:10px; align-items:center; text-align:left; padding:8px 10px; border:1px solid var(--line); border-radius:4px; background:var(--bg); color:var(--ink);}
+.lever:hover{border-color:var(--accent);} .lever b{font-size:13.5px; display:block;} .lever small{font-size:12px; color:var(--muted); display:block; line-height:1.35;} .lever .mono{font-size:13px; color:var(--accent);}
+.dims{display:grid; gap:6px;} .dims div{font-size:13px;} .dims span{color:var(--muted);}
+.lv{display:inline-flex; gap:3px; vertical-align:middle; margin-right:8px;}
+.lv i{width:14px; height:6px; background:var(--panel-3); border:1px solid var(--line-2); border-radius:1px;} .lv i.f{background:var(--accent); border-color:var(--accent);}
+.sg{border-left:3px solid var(--crit); padding:2px 0 4px 10px; margin:0 0 10px;} .sg.k{border-left-color:var(--high);}
+.sg p{font-size:13px; margin-bottom:6px;} .sgp{display:flex; flex-wrap:wrap; gap:4px;}
+.dotk{display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; background:var(--crit);} .dotk.k{background:var(--high);}
+.xclose,.hint{display:none;}
+.fold{margin-top:20px; border-top:1px solid var(--line); padding-top:12px;}
+.fold summary{cursor:pointer; font-size:14px; font-weight:600; color:var(--accent); list-style:none;} .fold summary::-webkit-details-marker{display:none;}
+.fold summary::before{content:'+ ';} .fold[open] summary::before{content:'\2212  ';} .fold[open] summary{margin-bottom:16px;}
+.lead{color:var(--muted); font-size:15px; max-width:76ch; margin-bottom:16px;}
+table.grid{width:100%; border-collapse:collapse; font-size:14px;}
+table.grid th,table.grid td{padding:11px 14px; border-bottom:1px solid var(--line); text-align:left; vertical-align:middle;}
+table.grid thead th{font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--faint); background:var(--bg-2); font-weight:600;}
+table.grid tr:last-child td{border-bottom:0;}
+table.grid td span{display:block; font-size:12.5px; color:var(--muted);}
+table.grid .mk{text-align:center;}
+.m{display:inline-block; width:14px; height:14px; border-radius:50%; border:1.5px solid var(--accent); vertical-align:middle;}
+.m.f{background:var(--accent);} .m.h{background:linear-gradient(90deg,var(--accent) 50%,transparent 50%);} .m.e{border-color:var(--line-2);}
+.tablewrap{overflow-x:auto;}
+
+/* part 3: builder */
+.bgrid{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:20px; align-items:start;}
+.stepno{font-family:var(--mono); font-size:12px; color:var(--gold); letter-spacing:.06em; margin-bottom:8px; display:block;}
+.presets{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:12px;}
+.presets button{font-size:12px; padding:4px 10px; border:1px solid var(--line-2); border-radius:14px; background:none; color:var(--accent);}
+.presets button:hover{background:var(--panel);}
+.bform fieldset{border:0; padding:0; margin:0 0 10px;}
+.bform legend{font-family:var(--display); font-size:16px; font-weight:600; margin-bottom:4px; padding:0;}
+.opts{display:grid; grid-template-columns:repeat(3,1fr); gap:5px;}
+.opt{text-align:left; padding:7px 10px; border:1px solid var(--line); border-radius:4px; background:var(--panel); color:var(--ink); font-size:13px; font-weight:600;}
+.opt small{display:block; color:var(--muted); font-size:11.5px; font-weight:400; line-height:1.3; margin-top:2px;}
+.opt.on{border-color:var(--accent); background:var(--accent-soft); box-shadow:inset 0 0 0 1px var(--accent);}
+.bout{padding:18px 20px; position:sticky; top:70px; max-height:calc(100vh - 82px); overflow:auto;}
+.ystack{display:grid; gap:0; border:1px solid var(--line-2); border-radius:6px; overflow:hidden; background:var(--bg);}
+.yl{display:grid; grid-template-columns:150px 1fr; gap:3px 12px; align-items:center; padding:8px 10px; border-bottom:1px solid var(--line);}
+.yl > span:first-child{grid-row:1 / 3; align-self:start; line-height:1.3;}
+.yl:last-child{border-bottom:0;}
+.yl > span{font-size:12px; color:var(--muted);} .yl > span b{display:block; font-family:var(--display); font-size:14.5px; color:var(--ink); font-weight:600;}
+.yl select{width:100%; font-size:13px; padding:6px 8px; border:1px solid var(--line-2); border-radius:4px; background:var(--panel); color:var(--ink);}
+.yl.ed select{border-color:var(--gold); box-shadow:inset 3px 0 0 var(--gold);}
+.yl .dep{grid-column:2; font-size:12px; color:var(--muted); line-height:1.35;}
+.btop{display:grid; grid-template-columns:auto 1fr auto; gap:4px 16px; align-items:center; padding:0 0 12px; border-bottom:1px solid var(--line);}
+.btop .big{font-family:var(--display); font-size:44px; font-weight:600; line-height:1; color:var(--accent);} .btop .verdict{font-family:var(--display); font-size:19px;}
+.costline{display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; padding:14px 0 2px; margin-top:4px; border-top:1px solid var(--line);}
+.costline b{font-family:var(--display); font-size:16px; font-weight:600; color:var(--gold);}
+.costline .costwhy{font-size:13px; color:var(--muted); flex:1 1 100%; margin-top:2px;}
+.costnote{color:var(--faint); font-size:12px;}
+.costtier{font-family:var(--mono); font-weight:700; font-size:16px; letter-spacing:1px;}
+.costtier i{font-style:normal; color:var(--line-2);}
+.costtier.t1 i:nth-child(1),.costtier.t2 i:nth-child(-n+2),.costtier.t3 i{color:var(--gold);}
+.reset{font-size:12.5px; background:none; border:0; padding:0; color:var(--accent); text-decoration:underline; text-underline-offset:3px;}
+.tbar{display:grid; grid-template-columns:150px 1fr 40px; gap:10px; align-items:center; font-size:13px; margin:5px 0;}
+.tbar small{display:block; font-size:11.5px; color:var(--muted); line-height:1.25;}
+.gl{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+.gl .gain,.gl .give{border-left:3px solid; border-radius:0 4px 4px 0; padding:4px 0 6px 14px;}
+.gl .gain{border-color:var(--good); background:linear-gradient(90deg,rgba(46,135,101,.05),transparent 70%);}
+.gl .give{border-color:var(--high); background:linear-gradient(90deg,rgba(190,115,34,.05),transparent 70%);}
+.gl h4{display:flex; align-items:center; gap:6px; margin:4px 0 7px;}
+.gl .gain h4{color:var(--good);} .gl .give h4{color:var(--high);}
+.gl h4::before{font-family:var(--ui); font-size:13px; font-weight:700; width:16px; height:16px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; color:#FBF9F4; line-height:1;}
+.gl .gain h4::before{content:'+'; background:var(--good);} .gl .give h4::before{content:'\2212'; background:var(--high);}
+.gl ul{list-style:none; padding-left:0; display:grid; gap:6px;} .gl li{font-size:13px; position:relative; padding-left:19px; line-height:1.4;}
+.gl li::before{position:absolute; left:0; top:0; font-weight:700;}
+.gl .gain li::before{content:'\2713'; color:var(--good);} .gl .give li::before{content:'\2212'; color:var(--high); left:2px;}
+.clash{border:1px solid var(--high); border-left-width:4px; border-radius:4px; padding:11px 12px 11px 42px; margin-top:12px; font-size:13.5px; background:var(--bg); position:relative;} .clash b{color:var(--high);}
+.clash::before{content:'!'; position:absolute; left:13px; top:11px; width:19px; height:19px; border-radius:50%; background:var(--high); color:#FBF9F4; font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center;}
+
+/* updates and sources */
+.upd{font-family:var(--mono); font-size:12px; color:var(--muted); margin:0 0 12px;}
+.news{border:1px solid var(--line-2); border-radius:6px; background:var(--panel);}
+.news .r{display:grid; grid-template-columns:78px 150px 1fr auto; gap:16px; padding:12px 18px; border-bottom:1px solid var(--line); align-items:baseline;}
+.news .r:last-child{border-bottom:0;}
+.news .d{font-family:var(--mono); font-size:12.5px; color:var(--muted);} .news .k{font-size:11px; letter-spacing:.08em; text-transform:uppercase; font-weight:600; color:var(--faint);} .news .k.up{color:var(--gold);}
+.news .t{font-size:14.5px;} .news .cd{display:block; font-family:var(--mono); font-size:11px; color:var(--gold); margin-top:2px;}
+.reflist{padding-left:18px; columns:2; column-gap:40px;} .reflist li{margin-bottom:7px; font-size:14px; break-inside:avoid;}
+.clog{columns:1;} .clog li{color:var(--muted);} .clog b{color:var(--ink); font-weight:600;}
+.cols3{display:grid; grid-template-columns:repeat(3,1fr); gap:16px;} .cols3 .panel{padding:16px 18px;} .cols3 h3{font-size:18px; margin:2px 0 8px;} .cols3 ul{padding-left:16px;} .cols3 li{font-size:13.5px; margin-bottom:4px;}
+.method p{max-width:76ch; margin-bottom:10px;}
+.sc{display:grid; grid-template-columns:1fr 38px; gap:8px; align-items:center; min-width:120px;}
+
+@media (max-width:900px){
+  .path,.q4,.why,.why.three,.hgrid,.xgrid,.bgrid,.opts,.gl,.cols3{grid-template-columns:1fr;}
+  .q4 div,.why article,.why.three article{border-right:0 !important; border-bottom:1px solid var(--line) !important;}
+  .xrow,.xhead{grid-template-columns:98px 1fr;}
+  .xside{position:fixed; left:0; right:0; bottom:0; z-index:40; height:auto; min-height:0; max-height:74vh; border-radius:14px 14px 0 0; box-shadow:0 -10px 34px rgba(30,38,50,.22); transform:translateY(105%); transition:transform .25s ease; padding-top:14px;}
+  .xside.open{transform:none;}
+  .xclose{display:block; margin:0 0 8px auto; font-size:13px; background:none; border:1px solid var(--line-2); border-radius:14px; padding:4px 12px; color:var(--muted);}
+  .xside .back{display:none;}
+  .hint{display:block; font-size:12.5px; color:var(--faint); margin-top:8px;}
+  .bout{position:static; max-height:none;}
+  .news .r{grid-template-columns:1fr; gap:3px;} .reflist{columns:1;}
+  .cbar{grid-template-columns:96px 1fr 44px;} .tbar{grid-template-columns:118px 1fr 36px;}
+  nav button{padding:8px 9px;}
+}
+@media (prefers-reduced-motion:reduce){.track i,.pill,.xside{transition:none;}}
+
+@media (max-width:900px){.yl{grid-template-columns:1fr;} .yl > span:first-child{grid-row:auto;} .yl .dep{grid-column:1;} .btop{grid-template-columns:auto 1fr;}}
+/* mobile builder: show the result before the long form */
+@media (max-width:900px){#builder .bout{order:-1; margin-bottom:18px;}}
+/* narrow screens: stack each layer as its own card, fit the nav */
+@media (max-width:620px){
+  .xhead{display:none;}
+  .xrow{grid-template-columns:1fr; min-height:0;}
+  .xname{border-right:0; border-bottom:1px solid var(--line-2); flex-direction:row; align-items:baseline; gap:10px; padding:12px 14px;}
+  .xname b::after{display:none;}
+  .xbody{grid-template-columns:1fr;}
+  .xu,.xf{padding:11px 14px;}
+  .xu::before,.xf::before{display:block; width:100%; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--faint); font-weight:600; margin-bottom:7px;}
+  .xu::before{content:'What the UAE has';} .xf::before{content:'Who it depends on abroad';}
+  .xu{background:rgba(28,63,110,.05); border-right:0; border-left:3px solid var(--accent); border-bottom:1px solid var(--line);}
+  .xrow.lv0 .xu{border-left:3px dashed var(--line-2);}
+  .brand{font-size:15px;} nav{overflow-x:visible; flex-wrap:wrap; width:100%; gap:0 4px;} nav button{padding:7px 10px 7px 0; font-size:13px;} nav button.sec{font-size:13px;} .navsep{display:none;}
+  .bar{row-gap:2px;}
+  .hero2 h1{max-width:none;}
+}
+
+.synchint{font-size:13px; color:var(--muted); margin:0 0 10px;}
+.bform fieldset.sync .opt.on{border-color:var(--gold); box-shadow:inset 0 0 0 1px var(--gold); background:rgba(154,123,67,.09);}
+.bform legend em{font-family:var(--ui); font-style:normal; font-size:11px; font-weight:600; color:var(--gold); margin-left:10px; letter-spacing:.04em;}
+main.wrap{padding-bottom:88px;}
+
+/* front page: the two tools come first */
+.tp{display:none;} .tp.on{display:block;}
+.hero2{padding:40px 0 22px;} .hero2 h1{font-size:clamp(28px,3.4vw,40px); line-height:1.12; max-width:20ch;} .hero2 p{color:var(--muted); font-size:16.5px; line-height:1.5; margin-top:14px; max-width:60ch;}
+.ttabs{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:26px;}
+.ttabs button{text-align:left; padding:18px 22px; border:1px solid var(--line-2); border-radius:8px; background:var(--panel); color:var(--ink); display:grid; gap:4px;}
+.ttabs button b{font-family:var(--display); font-size:20px; font-weight:600;} .ttabs button span{font-size:13px; color:var(--muted); line-height:1.4;}
+.ttabs button:hover{border-color:var(--accent);}
+.ttabs button.on{background:var(--accent); border-color:var(--accent); color:#FBF9F4;} .ttabs button.on span{color:rgba(251,249,244,.78);}
+.tdeck{color:var(--muted); font-size:14px; margin:0 0 12px;}
+#v-why .head h1{max-width:26ch;}
+@media (max-width:900px){.ttabs{grid-template-columns:1fr 1fr;} .ttabs button span{display:none;} .ttabs button b{font-size:15px;}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand">AI Sovereignty Sandbox</div>
+  <nav id="nav" aria-label="Sections">
+    <button data-v="stack" class="on">The UAE's AI stack</button><button data-v="build">Build your own</button><span class="navsep" aria-hidden="true"></span><button data-v="why" class="sec">Why it matters</button><button data-v="sources" class="sec">Sources</button>
+  </nav>
+</div></header>
+<div id="stale" class="stale" hidden></div>
+<main class="wrap">
+
+<div class="view on" id="v-home">
+  <div class="hero2">
+    <h1>How much of its AI does the UAE really control?</h1>
+    <p>Explore what the UAE has built at every layer of the AI stack and who it still depends on, or build a stack for your own needs.</p>
+  </div>
+  <div class="ttabs" id="ttabs" role="tablist">
+    <button data-v="stack" class="on" role="tab"><b>Explore the UAE's AI stack</b><span>Ten layers, what the UAE has built in each, and who it still depends on</span></button>
+    <button data-v="build" role="tab"><b>Build your own AI stack</b><span>Say what you need and see how sovereign your choices are</span></button>
+  </div>
+
+  <div class="tp on" id="v-stack">
+  <div id="explorer">
+    <div class="xbar">
+      <div class="xctl"><span class="lbl">Colour by</span><div class="seg" id="lens"><button data-l="lever" class="on">UAE levers</button><button data-l="risk">Risk</button><button data-l="country">Country</button></div></div>
+      <div class="xctl"><label class="lbl" for="scn">What if</label><select id="scn" class="pick"></select></div>
+    </div>
+    <div class="xtry" id="xtry"></div>
+    <p class="xexplain" id="xexplain"></p>
+    <div class="xgrid">
+      <div>
+        <div class="xhead"><span></span><div><span>What the UAE has</span><span>Who it depends on abroad</span></div></div>
+        <div class="xmap lens-lever" id="xmap"></div>
+        <div class="xfoot"><div class="xacross" id="xacross"></div></div>
+        <div class="xlegend" id="xlegend" style="margin-top:8px"></div>
+        <p class="hint">Select any layer or name for the detail and sources.</p>
+      </div>
+      <aside class="xside panel" id="xside" aria-live="polite"></aside>
+    </div>
+  </div>
+
+  </div>
+
+  <div class="tp" id="v-build">
+    <p class="tdeck">Nobody sets out to pick a data centre. They want the best answers, fast results, or a system that needs no specialist team. Describe your situation, see the stack it points to, then change any layer to see what it costs or gains.</p>
+  <div class="bgrid" id="builder">
+    <div><span class="stepno">STEP 1 · YOUR SITUATION</span><div class="bform" id="bform"></div></div>
+    <div class="bout panel" id="bout" aria-live="polite"></div>
+  </div>
+  </div>
+</div>
+
+<div class="view" id="v-why">
+  <div class="head" style="padding-top:44px">
+    <div class="label">Why it matters</div>
+    <h1>Could a country keep its AI running if a foreign supplier said no?</h1>
+    <p class="deck">That is the test of AI sovereignty. It means a country can make its own choices about AI, under its own laws, and keep the important parts working whatever happens abroad. It is a scale, not a switch, and no country is at 100%.</p>
+  </div>
+  <section>
+    <div class="sh"><h2>Four questions decide how sovereign any AI is</h2><p>They apply to a country, a ministry or a single app. The rest of this guide keeps coming back to them.</p></div>
+    <div class="q4">
+      <div><b>Who owns it?</b><span>Are the key parts owned or controlled at home?</span></div>
+      <div><b>Where does it run?</b><span>Is it inside the country, under local law?</span></div>
+      <div><b>Who can fix it?</b><span>Can local people operate, repair and improve it?</span></div>
+      <div><b>Can you switch?</b><span>Could one foreign supplier turn it off?</span></div>
+    </div>
+    <p class="src" style="margin-top:10px">Definition based on: <a href="https://u.ae/en/about-the-uae/strategies-initiatives-and-awards/policies/cyber-activities/National-Cloud-Security-Policy" target="_blank" rel="noopener">UAE National Cloud Security Policy</a> · <a href="https://institute.global/insights/tech-and-digitalisation/sovereignty-in-the-age-of-ai-strategic-choices-structural-dependencies" target="_blank" rel="noopener">Tony Blair Institute</a> · <a href="https://hai.stanford.edu/news/ai-sovereigntys-definitional-dilemma" target="_blank" rel="noopener">Stanford HAI</a></p>
+  </section>
+
+  <section>
+    <div class="sh"><h2>Why countries care</h2></div>
+    <div class="why">
+      <article><h3>Essential services now run on AI</h3>
+        <p>When government and the economy depend on AI, control of that AI matters as much as control of power or water.</p>
+        <p class="eg">The UAE Cabinet plans to run 50% of government services on AI agents within two years. <a href="https://www.khaleejtimes.com/uae/government/sheikh-mohammed-announces-50-of-uae-govt-services-to-run-on-ai-agents-in-2-years" target="_blank" rel="noopener">Khaleej Times</a></p></article>
+      <article><h3>Someone else can decide your access</h3>
+        <p>If the most important parts come from abroad, another government's rules can limit or end the supply.</p>
+        <p class="eg">Advanced AI chips reach the UAE under a US approval. For G42 and Core42 it expires on 6 April 2027 unless renewed. <a href="https://www.morganlewis.com/pubs/2026/07/bis-upgrades-uae-export-control-status-with-ai-chip-access-limited-to-approved-entities" target="_blank" rel="noopener">Morgan Lewis</a></p></article>
+      <article><h3>AI lives in buildings, and buildings can be hit</h3>
+        <p>A country needs enough data centres, spread out and protected, to keep services running.</p>
+        <p class="eg">In March 2026, strikes took two Amazon data centres in the UAE offline, disrupting banking, payments and delivery apps. <a href="https://fortune.com/2026/03/09/irans-attacks-on-amazon-data-centers-in-uae-bahrain-signal-a-new-kind-of-war-as-ai-plays-an-increasingly-strategic-role-analysts-say/" target="_blank" rel="noopener">Fortune</a></p></article>
+      <article><h3>Language, culture and data</h3>
+        <p>AI trained elsewhere reflects other languages, values and laws. Home-grown AI keeps a nation's language and data in its own hands.</p>
+        <p class="eg">In October 2026 Abu Dhabi released Falcon-Emirati, an AI model built for Emirati Arabic. <a href="https://gulfnews.com/uae/new-abu-dhabi-ai-models-speak-emirati-transcribe-six-languages-and-read-arabic-1.500701521" target="_blank" rel="noopener">Gulf News</a></p></article>
+    </div>
+    <h3 style="font-size:20px; margin:30px 0 4px">Even when the data stays in the UAE, three things still cross the border</h3>
+    <p style="color:var(--muted); font-size:14.5px; margin:0 0 14px; max-width:76ch">Keeping data in a UAE data centre answers only one of the four questions. Who runs the software, whose laws reach its maker, and who can switch it off can still sit abroad.</p>
+    <div class="why three">
+      <article><div class="dir">Coming in</div><h3>Updates</h3><p>Every update is new code written abroad and installed here. Whoever sends updates can change how the software behaves. Whoever stops sending them leaves it to age and become unsafe. In July 2024 one faulty update from a US security firm crashed about 8.5 million Windows computers worldwide.</p><p class="eg"><b>Ask:</b> can the UAE operator hold an update back, test it, and keep running without it? <a href="https://blogs.microsoft.com/blog/2024/07/20/helping-our-customers-through-the-crowdstrike-outage/" target="_blank" rel="noopener">Microsoft</a> · <a href="https://www.theregister.com/2026/02/25/microsoft_azure_local/" target="_blank" rel="noopener">The Register</a></p></article>
+      <article><div class="dir">Going out</div><h3>Usage data</h3><p>Software reports back to its maker on how it is used and how it is performing. This is usually not covered by promises to keep data in the country. OpenAI's terms say its promise covers the customer's content only. Account details and usage records are outside it.</p><p class="eg"><b>Ask:</b> can it be inspected, limited or switched off? The Dutch government audited Microsoft Office in 2019 and negotiated limits. <a href="https://help.openai.com/en/articles/9903489-data-residency-and-inference-residency-for-chatgpt" target="_blank" rel="noopener">OpenAI</a> · <a href="https://www.privacycompany.eu/blog/new-dpia-on-microsoft-office-and-windows-software-still-privacy-risks-remaining-long-blog" target="_blank" rel="noopener">Privacy Company</a></p></article>
+      <article><div class="dir">Both ways</div><h3>People</h3><p>AI companies now send their own engineers to work inside client organisations. OpenAI set up The Deployment Company and Anthropic launched a services firm, both in May 2026. In the UAE, OpenAI works through G42's Inception42.</p><p class="eg"><b>Ask:</b> who are the engineers, what can they see, and does the know-how stay when they leave? <a href="https://www.khaleejtimes.com/uae/abu-dhabi-crown-prince-openai-altman-4-deals-key-sectors" target="_blank" rel="noopener">Khaleej Times</a> · <a href="https://openai.com/index/openai-launches-the-deployment-company/" target="_blank" rel="noopener">OpenAI</a> · <a href="https://www.anthropic.com/news/enterprise-ai-services-company" target="_blank" rel="noopener">Anthropic</a></p></article>
+    </div>
+    <div class="why" style="margin-top:14px">
+      <article><h3>What the makers say</h3><p>Asked under oath in June 2025 whether he could guarantee that data would never be handed to US authorities, a Microsoft executive told the French Senate he could not, and added that it had never happened.</p><p class="eg"><a href="https://www.theregister.com/2025/07/25/microsoft_admits_it_cannot_guarantee/" target="_blank" rel="noopener">The Register</a></p></article>
+      <article><h3>Why the code matters</h3><p>Whoever writes the software can stop supplying it. In 2025 Microsoft suspended email and Teams for the Indian refiner Nayara after EU sanctions, and restored them days later. The data was never the issue. The licence was.</p><p class="eg"><a href="https://www.lawfaremedia.org/article/when-governments-pull-the-plug" target="_blank" rel="noopener">Lawfare</a></p></article>
+    </div>
+
+  </section>
+
+  <section id="hard">
+    <div class="sh"><h2>Why nobody reaches 100%</h2>
+      <p>AI is built in layers, from raw materials and chips at the bottom to the apps people use at the top. Several of those layers are made by a handful of companies in a handful of countries, so even the two AI superpowers lean on others. Select a country to see where.</p></div>
+    <div class="hgrid">
+      <div>
+        <div class="cbars" id="cbars"></div>
+        <div class="panel cmap" id="cmap"></div>
+        <div class="keyrow"><span><i class="dot s2"></i>Mostly made at home</span><span><i class="dot s1"></i>Shared with others</span><span><i class="dot s0"></i>Mostly from abroad</span></div>
+      </div>
+      <aside class="panel cside" id="cside" aria-live="polite"></aside>
+    </div>
+    <p class="pull" style="margin-top:24px">“Full-stack AI sovereignty is structurally infeasible for almost any country.”<small><a href="https://www.brookings.edu/wp-content/uploads/2026/02/20260217_AI_sovereignty_final.pdf" target="_blank" rel="noopener">Brookings, February 2026</a>. Building fully self-sufficient chip supply chains alone would cost the world at least $1 trillion, according to <a href="https://www.semiconductors.org/wp-content/uploads/2021/05/BCG-x-SIA-Strengthening-the-Global-Semiconductor-Value-Chain-April-2021_1.pdf" target="_blank" rel="noopener">BCG and the Semiconductor Industry Association</a>.</small></p>
+    <p class="note">The percentages are first estimates worked out here from public sources. <a href="#sources" data-v="sources">See how they are worked out</a>.</p>
+    <div class="panel next"><p>So the real question is which gaps a country closes, and how. The UAE is a good example.</p><button class="go" data-v="stack">Explore the UAE's AI stack</button></div>
+  </section>
+  </div>
+
+<div class="view" id="v-sources">
+  <div class="head tight">
+    <div class="label">Updates and sources</div>
+    <h1>Latest developments, and where every fact comes from</h1>
+    <p class="deck">Only official sources, established news outlets and recognised research are used. Every claim on this site links to its source.</p>
+  </div>
+  <section style="border-top:0; padding-top:10px">
+    <div class="sh"><h2>Latest developments</h2></div>
+    <p class="upd" data-upd></p>
+    <div class="news" id="allNews"></div>
+  </section>
+  <section class="method">
+    <div class="sh"><h2>How the percentages are worked out</h2></div>
+    <p>Eight areas are scored: the six parts of the stack, plus people and rules. Each is judged on the four questions under Why it matters, from 0 to 4, and the average is shown as a percentage. The overall figure is the simple average of the eight.</p>
+    <p>These are first estimates from public sources, meant to show direction. A score changes only on one official source or two independent ones.</p>
+    <div class="panel tablewrap" style="margin-top:14px"><table class="grid" id="score"></table></div>
+  </section>
+  <section>
+    <div class="sh"><h2>Sources we accept</h2></div>
+    <div class="cols3" id="tiers"></div>
+    <p class="note">A company press release on its own is marked as reported and never changes a score. Blogs, social posts and anonymous claims are not used. A few technical points rest on long-established specialist press, such as Data Center Dynamics, The Register and Computer Weekly, where no general outlet covered them.</p>
+  </section>
+  <section>
+    <div class="sh"><h2>Further reading on AI sovereignty</h2></div>
+    <ul class="reflist" id="refs"></ul>
+  </section>
+</div>
+
+</main>
+
+<script>
+const L=(t,u)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+const links=a=>a.map(x=>L(x[0],x[1])).join(' · ');
+const U={
+ ml7:'https://www.morganlewis.com/pubs/2026/07/bis-upgrades-uae-export-control-status-with-ai-chip-access-limited-to-approved-entities',
+ ml6:'https://www.morganlewis.com/pubs/2026/06/uae-establishes-federal-authority-for-artificial-intelligence-and-data',
+ fr:'https://www.federalregister.gov/documents/2026/07/14/2026-14132/enhanced-favorable-treatment-for-the-united-arab-emirates-under-the-export-administration',
+ semafor:'https://www.semafor.com/article/09/01/2025/abu-dhabis-g42-eyes-chip-options-beyond-nvidia',
+ bcg:'https://www.semiconductors.org/wp-content/uploads/2021/05/BCG-x-SIA-Strengthening-the-Global-Semiconductor-Value-Chain-April-2021_1.pdf',
+ cset:'https://cset.georgetown.edu/publication/the-semiconductor-supply-chain/',
+ irish:'https://www.irishtimes.com/technology/2026/10/01/cornering-the-market-for-machines-that-make-nvidias-ai-chips/',
+ msblog:'https://blogs.microsoft.com/blog/2024/04/15/microsoft-and-g42-partner-to-accelerate-ai-innovation-in-uae-and-beyond/',
+ dcd:'https://datacenterdynamics.com/en/news/microsoft-and-core42-to-build-sovereign-cloud-and-ai-infrastructure-for-abu-dhabi',
+ tamimi:'https://www.tamimi.com/law-update/the-technology-issue-2026/articles/new-data-sovereignty-rules-for-cloud-consumers-and-providers-in-the-uae/',
+ openai:'https://openai.com/index/introducing-stargate-uae',
+ tii:'https://www.tii.ae/node/3961', mbz:'https://mbzuai.ac.ae/news/k2-think-v2-a-fully-sovereign-reasoning-model',
+ aws:'https://aws.amazon.com/blogs/aws/now-open-aws-region-in-the-united-arab-emirates-uae',
+ fortune:'https://fortune.com/2026/03/09/irans-attacks-on-amazon-data-centers-in-uae-bahrain-signal-a-new-kind-of-war-as-ai-plays-an-increasingly-strategic-role-analysts-say/',
+ almon:'https://www.al-monitor.com/originals/2026/09/exclusive-uae-revises-ai-data-center-plan-after-iranian-attacks-sources-say',
+ wnn:'https://world-nuclear-news.org/articles/uae-awards-nuclear-fuel-contracts',
+ frama:'https://www.mediaoffice.abudhabi/en/energy/enec-and-framatome-sign-nuclear-fuel-supply-agreement-to-support-long-term-operational-security-at-barakah-plant/',
+ gnchip:'https://gulfnews.com/uae/uae-launches-worlds-largest-ai-chip-with-4-trillion-transistors-at-wgs-2026-1.500432873',
+ gnindex:'https://gulfnews.com/business/economy/uae-ranks-among-leading-global-ai-hubs-in-ai-index-2026-1.500508377',
+ agbi:'https://www.agbi.com/analysis/tech/2026/09/uae-must-empower-emirati-talent-and-retain-expat-expertise/',
+ rand:'https://www.rand.org/pubs/commentary/2025/07/how-washington-could-leverage-its-gulf-ai-deals.html',
+ gf:'https://thenationalnews.com/future/technology/2026/07/31/uae-backed-globalfoundries-wins-300-million-us-award-to-develop-faster-chips',
+ nathub:'https://www.thenationalnews.com/future/technology/2025/10/12/what-will-it-take-for-the-uae-to-become-a-semiconductor-manufacturing-hub',
+ zawya:'https://www.zawya.com/en/business/technology-and-telecom/khazna-data-centres-hits-650mw-operational-capacity-in-uae-h4qc5nvy', mei:'https://mei.edu/publication/the-impact-of-the-iran-war-on-the-gulfs-grand-ai-plans/',
+ ktbarakah:'https://www.khaleejtimes.com/business/energy/barakah-nuclear-plant-give-uae-head-start-powering-ai-infrastructure',
+ woodmac:'https://www.woodmac.com/zh/press-releases/uae-data-centre-power-demand-to-double-by-2030-as-regulatory-gaps-constrain-clean-energy-procurement/',
+ kt50:'https://www.khaleejtimes.com/uae/government/sheikh-mohammed-announces-50-of-uae-govt-services-to-run-on-ai-agents-in-2-years',
+ tbi:'https://institute.global/insights/tech-and-digitalisation/sovereignty-in-the-age-of-ai-strategic-choices-structural-dependencies',
+ strat:'https://u.ae/-/media/AI-publications/UAE-National-Strategy-for-Artificial-Intelligence-2031.pdf',
+ stargate:'https://www.mediaoffice.abudhabi/en/technology/global-tech-alliance-launches-stargate-uae/',
+ g42cisco:'https://newsroom.cisco.com/c/r/newsroom/en/us/a/y2025/m10/cisco-and-g42-deepen-us-uae-technology-partnership-to-build-secure-end-to-end-ai-infrastructure-in-the-uae.html',
+ eamd:'https://www.zawya.com/en/press-release/companies-news/e-and-uae-and-amd-sign-strategic-collaboration-agreement-to-explore-ai-use-cases-eygulri9',
+ hbm:'https://fortune.com/2026/10/28/sk-hynix-memory-shortage-2030',
+ spmem:'https://www.spglobal.com/market-intelligence/en/news-insights/research/2026/01/ai-memory-boom-squeezes-legacy-dram-supply-pushing-prices-higher',
+ dell:'https://www.dell.com/en-us/lp/dt/customer-stories-core42',
+ smci:'https://www.zawya.com/en/business/technology-and-telecom/ehc-investment-supermicro-to-develop-sovereign-ai-modular-data-centres-htdimady',
+ redsea:'https://www.thenationalnews.com/news/uae/2025/09/08/uae-internet-disrupted-after-red-sea-cables-severed',
+ telegeo:'https://resources.telegeography.com/the-red-sea-a-key-subsea-cable-crossroads-under-siege',
+ fortcable:'https://fortune.com/2026/08/12/the-gulf-wants-to-break-free-from-the-worlds-data-chokepoints/',
+ turbine:'https://www.semafor.com/article/03/17/2025/gas-turbine-manufacturers-bet-ai-boom-trump',
+ siemens:'https://gulftoday.ae/business/2026/09/15/khazna-and-siemens-partner-on-next-gen-ai-data-centres',
+ aither:'https://mediaoffice.ae/en/news/2025/november/04-11/dubai-holding-and-palantir-launch-aither',
+ dbx:'https://fortune.com/2026/10/21/databricks-sets-sights-abu-dhabi-middle-east-growth-takes-off/',
+ adgov:'https://www.mediaoffice.abudhabi/en/technology/abu-dhabi-government-accelerates-digital-strategy-with-landmark-microsoft-g42-partnership/',
+ reg:'https://www.theregister.com/2025/07/25/microsoft_admits_it_cannot_guarantee/',
+ copilot:'https://news.microsoft.com/source/emea/2025/10/microsoft-announces-in-country-data-processing-for-microsoft-365-copilot-in-the-uae-to-accelerate-ai-adoption/',
+ hyper:'https://www.zawya.com/en/press-release/companies-news/du-launches-the-national-hypercloud-to-offer-sovereign-cloud-services-in-uae-for-government-entities-duwvsqa7',
+ lawfare:'https://www.lawfaremedia.org/article/when-governments-pull-the-plug',
+ mscore:'https://news.microsoft.com/en-xm/2025/05/27/microsoft-and-core42-present-comprehensive-whitepaper-on-the-critical-role-of-sovereign-public-clouds-in-the-ai-era/',
+ oaiad:'https://www.khaleejtimes.com/uae/abu-dhabi-crown-prince-openai-altman-4-deals-key-sectors',
+ oaires:'https://help.openai.com/en/articles/9903489-data-residency-and-inference-residency-for-chatgpt',
+ oairesn:'https://www.thenationalnews.com/future/technology/2025/11/25/openai-rolls-out-free-data-residency-service-for-business-users-in-the-uae',
+ disc:'https://www.theregister.com/2026/02/25/microsoft_azure_local/',
+ orafusion:'https://blogs.nvidia.com/blog/oracle-nvidia-accelerate-sovereign-ai-abu-dhabi',
+ orasuper:'https://www.oracle.com/ae/news/announcement/oracle-accelerates-sovereign-ai-capabilities-with-the-launch-of-the-first-supercloud-cluster-2025-11-24/',
+ sapdc:'https://www.thenationalnews.com/business/technology/sap-aims-to-expand-middle-east-portfolio-with-uae-data-centre-1.761885',
+ sapg42:'https://www.thenationalnews.com/business/technology/2022/11/11/abu-dhabis-g42-cloud-teams-up-with-sap-to-boost-uae-public-sector-digital-transformation',
+ sapsov:'https://news.sap.com/uk/2025/09/sap-expands-full-stack-sovereign-cloud-capabilities-with-on-site-deployment-model/',
+ sfdc:'https://www.salesforce.com/eu/blog/what-companies-in-uae-unlock-with-hyperforce/',
+ snow:'https://newsroom.servicenow.com/press-releases/details/2024/ServiceNow-announces-plans-to-launch-UAE-Cloud-hosted-on-Microsoft-Azure-06-12-2024-traffic/default.aspx',
+ snowflake:'https://www.snowflake.com/en/news/press-releases/snowflake-launches-aws-deployment-in-uae--building-on-its--2-bil/',
+ statc:'https://gs.statcounter.com/os-market-share/mobile/united-arab-emirates',
+ mdash:'https://news.microsoft.com/source/emea/2026/09/microsoft-uae-cyber-security-council-and-core42-unite-to-scale-ai-powered-cyber-defense-across-uae-government/',
+ gcyber:'https://www.googlecloudpresscorner.com/2025-04-09-Empowering-Cyber-Defense-UAE-and-Google-Cloud-to-Collaborate-on-Cybersecurity',
+ cyberfac:'https://www.g42.ai/resources/news/uae-cyber-security-council-and-cpx-launch-uae-cyber-factory-advance-national-cyber-sovereignty',
+ moro:'https://zawya.com/en/business/technology-and-telecom/uae-moro-hub-becomes-new-vmware-cloud-service-provider-xoh2qf98',
+ vmware:'https://www.theregister.com/2025/05/22/euro_cloud_body_ecco_says_broadcom_licensing_unfair',
+ huawei:'https://www.eand.com/en/news/8-aug-25-eand-deploys-gccs-first-dual-band-64t64r-metaaau.html',
+ ericsson:'https://www.ericsson.com/en/press-releases/5/2025/ericsson-and-e-enter-multi-year-agreement-to-modernize-5g-core-network',
+ lorient:'https://today.lorientlejour.com/article/1448502/despite-us-demands-abu-dhabi-struggles-to-distance-itself-from-chinese-tech.html',
+ alibaba:'https://mediaoffice.ae/en/news/2025/october/14-10/alibaba-cloud-launches-second-data-center-in-dubai',
+ masdar:'https://www.energy-storage.news/masdar-picks-solar-pv-bess-and-epc-partners-for-worlds-biggest-solar-storage-project-in-uae',
+ mistral:'https://www.thenationalnews.com/business/2025/05/20/abu-dhabis-g42-and-frances-mistral-ai-team-up-for-ai-infrastructure-development',
+ mgxfr:'https://www.semafor.com/article/06/03/2026/abu-dhabi-doubles-down-on-french-ai-with-fresh-deals',
+ ms15:'https://www.thestar.com.my/tech/tech-news/2025/11/03/microsoft-to-invest-over-15-billion-in-uae-secures-us-export-licenses-for-ai-chips',
+ awsrestore:'https://www.thenationalnews.com/future/technology/2026/09/15/amazon-web-services-unable-to-restore-bahrain-data-network-knocked-out-by-iran/',
+ launchpad:'https://www.computerweekly.com/news/366634100/UAE-Sovereign-Launchpad-begins-nationwide-roll-out',
+ awseu:'https://www.theregister.com/2026/01/15/aws_european_sovereign_cloud/',
+ gstatus:'https://status.cloud.google.com/regional/middle-east',
+ gdoe:'https://mediaoffice.abudhabi/en/energy/abu-dhabi-department-of-energy-signs-agreement-with-google-cloud-at-gitex-global-2025-advancing-digital-transformation-in-the-energy-sector',
+ gcoe:'https://www.mediaoffice.abudhabi/en/technology/in-collaboration-with-google-cloud-uae-cyber-security-council-launches-first-global-cyber-security-centre-of-excellence-in-abu-dhabi/',
+ csc:'https://csc.gov.ae/en',
+ iraqcable:'https://www.semafor.com/article/02/18/2026/uae-join-700m-plan-to-lay-internet-cable-to-trkiye-through-iraq',
+ wse:'https://www.cerebras.ai/press-release/cerebras-systems-smashes-the-2-5-trillion-transistor-mark-with-new-second-generation-wafer-scale-engine',
+ eandhub:'https://www.eand.com/en/whoweare/carrier-and-wholesale/services/data-services/smart-hub/smarthub-datacentres.html',
+ tamm:'https://www.mediaoffice.abudhabi/en/technology/department-of-government-enablement-launches-tamm-4-during-gitex-global-2025/',
+ presight:'https://gulfnews.com/business/markets/abu-dhabis-g42-owned-presight-ai-wants-its-data-analytics-at-center-of-everything--even-sports-1.94534616',
+ jais3:'https://gulfnews.com/uae/uae-launches-jais-3-arabic-native-ai-for-speech-writing-and-agents-1.500711935',
+ falconem:'https://gulfnews.com/uae/new-abu-dhabi-ai-models-speak-emirati-transcribe-six-languages-and-read-arabic-1.500701521', jais:'https://www.mediaoffice.abudhabi/en/technology/g42-subsidiary-inception-releases-arabic-language-open-source-ai-model-jais-to-accelerate-innovation-in-the-arab-world/',
+ mgx1:'https://www.thenationalnews.com/business/markets/2026/07/01/abu-dhabis-ai-investment-firm-mgx-raises-49bn-for-new-fund/',
+ mgx2:'https://www.thenationalnews.com/future/technology/2026/02/13/mgx-anthropic-investment-ai',
+ stimson:'https://www.stimson.org/2026/americas-chip-future-still-runs-through-taiwan/',
+ gallium:'https://www.csis.org/analysis/us-china-trade-truce-has-not-solved-gallium-problem',
+ lbnl:'https://eenews.net/articles/us-data-centers-electricity-use-could-double-by-2030-doe-lab-says',
+ iea26:'https://www.iea.org/reports/global-critical-minerals-outlook-2026/outlook',
+ ieactl:'https://iea.org/commentaries/with-new-export-controls-on-critical-minerals-supply-concentration-risks-become-reality',
+ minfw:'https://www.thenationalnews.com/business/energy/2026/02/06/uae-and-us-sign-critical-minerals-and-rare-earths-framework',
+ ega:'https://media.ega.ae/tawazun-council-rtx-and-ega-sign-mou-to-explore-gallium-production-in-abu-dhabi/',
+ irh:'https://www.zawya.com/en/business/investment/uae-backed-investment-drives-revival-of-zambias-mopani-copper-mines-kb0lxz6k',
+ statai:'https://gs.statcounter.com/ai-chatbot-market-share/all/united-arab-emirates',
+ gemstu:'https://www.thenationalnews.com/news/uae/2025/10/08/all-university-students-in-uae-to-get-free-google-gemini-subscription-in-ai-push',
+ compass:'https://www.core42.ai/compass/documentation/compass-overview',
+ cmodels:'https://www.core42.ai/compass/documentation/compass-models',
+ mgxanth:'https://www.semafor.com/article/06/01/2026/uae-ups-pre-ipo-stake-in-anthropic',
+ gptoss:'https://www.khaleejtimes.com/business/g42-launches-openai-gpt-oss-globally-on-core42s-ai-cloud',
+ dsban:'https://www.khaleejtimes.com/world/americas/us-ban-china-deepseek-use-govt-agencies',
+ merics:'https://merics.org/index%2Ephp/en/comment/domestic-substitution-ai-chips-chinas-big-gamble'
+};
+const blocks=[
+ {k:'daily',name:'AI in daily life',q:'Are people and the government using AI?',pct:50,own:'Government AI services, very high use at work',rel:'Mostly US apps and platforms',
+  built:['More than 80% of employees use AI at work','The Cabinet plans to run 50% of government services on AI agents within two years','Abu Dhabi runs government services on a government cloud'],
+  next:'More everyday AI running on UAE platforms.',dep:'Most everyday AI tools still run on US platforms.',src:[['Gulf News',U.gnindex],['Khaleej Times',U.kt50],['DCD',U.dcd]]},
+ {k:'models',name:'AI models',q:'Does the UAE have its own AI?',pct:63,own:'Falcon (TII), K2 Think (MBZUAI), Jais (G42)',rel:'OpenAI and other US labs for the most capable models',
+  built:['Falcon-H1 Arabic topped the Open Arabic LLM Leaderboard in January 2026','K2 Think V2 is fully open, from its training data to the finished model','Jais, an Arabic model, has been open since 2023'],
+  next:'Closing the gap with the largest global models.',dep:'Most people still use the leading models from US companies day to day.',src:[['TII',U.tii],['MBZUAI',U.mbz],['Abu Dhabi Media Office',U.jais],['Tony Blair Institute',U.tbi]]},
+ {k:'data',name:'Data',q:'Is UAE data kept under UAE rules?',pct:63,own:'Core42 government cloud, national cloud policy',rel:'Microsoft Azure technology underneath',
+  built:['The national cloud security policy sets a top “Sovereign” level for the most sensitive government data','A Federal Authority for AI and Data was created in June 2026','Core42 runs a government cloud for Abu Dhabi government'],
+  next:'Final rules on personal data leaving the UAE.',dep:'The government cloud runs on Microsoft Azure technology.',src:[['Al Tamimi',U.tamimi],['Morgan Lewis',U.ml6],['DCD',U.dcd]]},
+ {k:'chips',name:'Chips',q:'Can the UAE get the AI chips it needs?',pct:25,own:'Mubadala owns about 73% of GlobalFoundries (factories abroad); G42 holds a stake in Cerebras',rel:'Nvidia and AMD for design, TSMC and ASML for making, Korean and US memory makers, and a US export licence',
+  built:['The US moved the UAE to its most favourable export group in July 2026','Mubadala owns about 73% of GlobalFoundries, a US-based chipmaker','G42 and Cerebras unveiled a very large AI chip in February 2026'],
+  next:'Renewal of the US chip approval by April 2027, and more than one chip supplier.',dep:'There is no advanced chip factory in the UAE. Chips come from Nvidia, are made by TSMC in Taiwan, and need US approval.',src:[['Morgan Lewis',U.ml7],['US Federal Register',U.fr],['The National',U.nathub],['The National on GlobalFoundries',U.gf],['Gulf News',U.gnchip]]},
+ {k:'centres',name:'Data centres',q:'Are the buildings that run AI here, and protected?',pct:63,own:'Khazna (G42), Stargate UAE campus',rel:'Dell, Cisco and other makers for servers and wiring; Siemens and others for power equipment; OpenAI, Oracle, Microsoft and AWS as operators',
+  built:['Khazna runs about 250 MW, with about 400 MW more being built','Stargate UAE plans 1 GW, with a first 200 MW phase','After the 2026 strikes, the 5 GW campus is being redesigned into hardened, spread-out sites'],
+  next:'Stargate UAE going live, and sites spread out for safety.',dep:'The largest operators and customers are US firms.',src:[['Zawya',U.zawya],['OpenAI',U.openai],['Al-Monitor / Reuters',U.almon],['MEI',U.mei]]},
+ {k:'power',name:'Power',q:'Is there enough power to run AI?',pct:75,own:'Barakah nuclear plant (ENEC), national grid',rel:'Nuclear fuel from South Korea, France and others',
+  built:['Barakah supplies about a quarter of the UAE’s electricity','Data centres used about 3 TWh in 2025, roughly 2% of national demand','Demand from data centres is expected to double by 2030'],
+  next:'Clean power deals that data centres can sign directly.',dep:'Nuclear fuel and technology come from abroad, from several suppliers.',src:[['Khaleej Times',U.ktbarakah],['Wood Mackenzie',U.woodmac],['World Nuclear News',U.wnn]]},
+ {k:'people',side:true,name:'People and skills',q:'Are there enough people here who can build AI?',pct:50,own:'MBZUAI, TII, AI taught in every school',rel:'International senior AI talent',
+  built:['AI talent concentration more than doubled between 2019 and 2025','AI is taught at every school level','MBZUAI and TII anchor home-grown research'],
+  next:'More Emiratis in senior AI roles.',dep:'Almost 9 in 10 residents are foreign nationals, and senior AI engineers are the hardest roles to fill.',src:[['Gulf News',U.gnindex],['AGBI',U.agbi]]},
+ {k:'rules',side:true,name:'Rules and safety',q:'Does the UAE set its own AI rules?',pct:75,own:'National AI Strategy 2031, Cyber Security Council, Federal Authority for AI and Data',rel:'Conditions attached to US partnership deals',
+  built:['The National Strategy for AI 2031 sets the direction','The Cyber Security Council publishes cloud and AI security policies','A federal authority now oversees AI and data'],
+  next:'Fewer conditions tied to foreign partners.',dep:'Some conditions are set in foreign partnership agreements, such as the US chip rules.',src:[['UAE National Strategy for AI 2031',U.strat],['UAE Cyber Security Council',U.csc],['Morgan Lewis',U.ml6],['RAND',U.rand]]}
+];
+const providers=[
+ {id:'nvidia',st:'design',name:'Nvidia',country:'United States',blocks:['chips'],risk:'High',c:3,s:3,p:3,
+  gives:'The AI processors that train and run models. Stargate UAE is built on Nvidia Grace Blackwell GB300 systems.',
+  riskTxt:'One company supplies the chips, its software makes moving away slow, and every shipment depends on US export approval. Approval for G42 and Core42 expires on 6 April 2027 unless renewed.',
+  doing:'G42 and Cisco plan an AI computing site on AMD chips, pending US licences, and G42 is in talks with Cerebras and Qualcomm for part of the 5 GW campus.',src:[['Morgan Lewis',U.ml7],['Abu Dhabi Media Office',U.stargate],['Cisco',U.g42cisco],['Semafor',U.semafor]]},
+ {id:'bis',st:'policy',name:'US Department of Commerce',country:'United States',blocks:['chips','rules'],risk:'High',c:3,s:3,p:3,
+  gives:'The export approval that allows advanced AI chips, and the servers that carry them, to be shipped to the UAE.',
+  riskTxt:'A single government decides who in the UAE may receive advanced chips, and on what conditions. This applies to Nvidia and AMD alike, so changing chip brand does not remove it.',
+  doing:'In July 2026 the US moved the UAE to its most favourable export group. The partnership is being deepened through government-to-government agreements.',src:[['US Federal Register',U.fr],['Morgan Lewis',U.ml7],['RAND',U.rand]]},
+ {id:'tsmc',st:'making',name:'TSMC',country:'Taiwan',blocks:['chips'],risk:'High',c:3,s:3,p:2,
+  gives:'Making and final assembly of nearly all leading AI chips, for Nvidia and AMD alike. An indirect dependency, shared with every country.',
+  riskTxt:'Taiwan holds about 92% of the world’s most advanced chipmaking capacity.',
+  doing:'No country can replace this quickly. Mubadala’s 73% holding in GlobalFoundries gives the UAE a stake in less advanced chipmaking.',src:[['BCG and SIA',U.bcg],['Georgetown CSET',U.cset],['The National',U.gf]]},
+ {id:'memory',st:'memory',name:'SK Hynix, Samsung and Micron',country:'South Korea, United States',blocks:['chips'],risk:'Medium',c:2,s:3,p:1,
+  gives:'The fast memory that every AI chip needs beside it. Only three companies make it.',
+  riskTxt:'Memory is in global shortage. SK Hynix, the world’s second-largest memory maker, warned in October 2026 that the shortage could last through 2030. More than half of its output for 2027 and 2028 is already committed under long-term contracts.',
+  doing:'The UAE has no direct lever here yet. Memory arrives inside finished chips and servers, so supply depends on its chip and server partners.',src:[['Fortune',U.hbm],['S&P Global',U.spmem]]},
+ {id:'amd',st:'design',name:'AMD',country:'United States',blocks:['chips'],risk:'Medium',c:1,s:2,p:3,
+  gives:'The main alternative to Nvidia. G42 and Cisco plan an AI computing site on AMD chips, and e& signed an agreement with AMD in October 2025 to explore AI uses of its chips.',
+  riskTxt:'A second chip brand, but not a second supply chain. AMD chips are made in the same Taiwanese factories and need the same US export licences. The G42 site was still awaiting US clearance when announced.',
+  doing:'This is a real step toward choice: it reduces reliance on one company and one software system, even though the country and factory risks remain.',src:[['Cisco',U.g42cisco],['e& press release, via Zawya',U.eamd]]},
+ {id:'asml',st:'making',name:'ASML',country:'Netherlands',blocks:['chips'],risk:'Medium',c:3,s:3,p:2,
+  gives:'The chip-printing machines needed to make advanced chips. An indirect dependency, two steps up the chain.',
+  riskTxt:'One Dutch company makes the machines that every advanced chip factory needs, and their export is controlled.',
+  doing:'Indirect for the UAE. It matters mainly for any future plan to make advanced chips at home.',src:[['Irish Times',U.irish],['BCG and SIA',U.bcg]]},
+ {id:'cables',st:'network',name:'Subsea cable systems',country:'International',blocks:['centres'],risk:'Medium',c:2,s:3,p:1,
+  gives:'The undersea cables that connect UAE data centres to the world. e&’s hubs alone connect to more than 30 cable systems, with a major hub at Fujairah on the Gulf of Oman.',
+  riskTxt:'In September 2025, cuts to two Red Sea cables near Jeddah slowed internet across the UAE for days. More than 90% of data traffic between Europe and Asia passes through the Red Sea, and conflict there has delayed new cables and made repairs harder. In August 2026 Fortune reported that cable ships could not get into the Strait of Hormuz to lay the new Fibre in Gulf cable.',
+  doing:'du is the UAE landing partner for the new Fibre in Gulf cable, and the UAE has joined WorldLink, a $700 million plan to run a cable to Iraq and then overland to Türkiye, avoiding the Red Sea.',src:[['The National',U.redsea],['TeleGeography',U.telegeo],['Fortune',U.fortcable],['Semafor',U.iraqcable],['e&',U.eandhub]]},
+ {id:'powergear',st:'power',name:'Power and cooling equipment makers',country:'Germany, United States, Japan',blocks:['power','centres'],risk:'Medium',c:2,s:2,p:1,
+  gives:'The turbines, transformers, switchgear and cooling systems every data centre needs. Siemens Energy, GE Vernova and Mitsubishi are the main turbine makers.',
+  riskTxt:'There is a global shortage. Turbine makers are sold out for years, and delivery times have roughly doubled. An order placed in 2025 would not arrive before 2028, which can delay new data centres whatever chips are available.',
+  doing:'Khazna signed a memorandum with Siemens in September 2026 covering next-generation power design and training for Emirati engineers, and Barakah already supplies about a quarter of the UAE’s electricity.',src:[['Semafor',U.turbine],['Gulf Today',U.siemens],['Khaleej Times',U.ktbarakah]]},
+ {id:'microsoft',st:'cloud',name:'Microsoft',country:'United States',blocks:['data','centres','daily'],risk:'Medium',c:2,s:2,p:2,
+  gives:'The Azure cloud technology beneath Core42’s government cloud, which runs Abu Dhabi government services. The applications on top are listed separately. Microsoft also invested $1.5 billion in G42, holds a board seat, and plans to invest more than $15 billion in the UAE by the end of 2029.',
+  riskTxt:'Government systems sit on one foreign technology platform. Moving them would take years.',
+  doing:'Core42 adds its own layer of controls so keys and data stay under UAE control, and national policy sets a top “Sovereign” level for the most sensitive data. The partnership is backed by an intergovernmental assurance agreement.',src:[['Microsoft',U.msblog],['Reuters, via The Star',U.ms15],['DCD',U.dcd],['Al Tamimi',U.tamimi]]},
+ {id:'oracle',st:'cloud',name:'Oracle',country:'United States',blocks:['centres'],risk:'Medium',c:2,s:2,p:2,
+  gives:'Operates the Stargate UAE site together with OpenAI, on Oracle’s cloud.',
+  riskTxt:'The flagship site is built by a UAE company but run by two US companies.',
+  doing:'G42 builds the campus, and Khazna already runs about 250 MW of its own capacity.',src:[['Abu Dhabi Media Office',U.stargate],['Zawya',U.zawya]]},
+ {id:'openai',st:'models',name:'OpenAI',country:'United States',blocks:['models','centres'],risk:'Medium',c:2,s:2,p:2,
+  gives:'ChatGPT is the most used AI chatbot in the UAE, with about 49% of chatbot use in October 2026. OpenAI is also co-operator of the 1 GW Stargate UAE site. In November 2026 it signed four Abu Dhabi deals: permit checking for the government, investment analysis at Mubadala, its Frontier platform at ADNOC, and a five-year agreement with G42’s Inception42 to build AI products for UAE organisations.',
+  riskTxt:'The models are built, updated and governed abroad, and they are moving into government decisions. The promise to keep data in the country covers customer content only. Account details and usage records can still leave.',
+  doing:'Business data can be stored in the UAE since November 2025, and the government pilot runs on chips inside UAE data centres. Deployment goes through Inception42, a UAE company, and officials keep the final decision. The UAE also has its own open models: Falcon, K2 Think and Jais.',src:[['Khaleej Times',U.oaiad],['StatCounter',U.statai],['OpenAI',U.oaires],['The National',U.oairesn],['TII',U.tii]]},
+ {id:'aws',st:'cloud',name:'Amazon Web Services',country:'United States',blocks:['centres','data','daily'],risk:'Medium',c:2,s:2,p:2,
+  gives:'Data centres in the UAE since 2022, built as three separate sites and used by banks, payment firms and businesses. Since November 2025 it also hosts the UAE Sovereign Launchpad, a cloud for government and regulated industries that is managed by e& and endorsed by the Cyber Security Council.',
+  riskTxt:'Two risks. Physical: strikes in March 2026 hit two of its UAE data centres, and six months later AWS said it could not restore one of the three sites. Most affected customers moved to AWS data centres in other countries, which is the opposite of keeping data at home. Legal: the technology and the company remain American. In Europe AWS has gone further, with a separate company run by EU residents that keeps even billing and usage records inside the EU. The UAE arrangement does not go that far.',
+  doing:'A UAE operator, e&, sits between AWS and government customers, with data and encryption keys kept in the country. The UAE is also redesigning its 5 GW AI campus into hardened, spread-out sites.',src:[['AWS',U.aws],['Computer Weekly',U.launchpad],['The National',U.awsrestore],['The Register',U.awseu],['Fortune',U.fortune]]},
+ {id:'talent',st:'people',name:'International AI talent',country:'Worldwide',blocks:['people'],risk:'Medium',c:1,s:2,p:1,
+  gives:'Most of the senior engineers and researchers who build and run the UAE’s AI.',
+  riskTxt:'Almost 9 in 10 residents are foreign nationals, and senior AI engineers are the hardest roles to fill. Skills could leave with people.',
+  doing:'AI is now taught at every school level, and MBZUAI and TII are training researchers at home.',src:[['AGBI',U.agbi],['Gulf News',U.gnindex]]},
+ {id:'dell',st:'servers',name:'Dell and other server makers',country:'United States',blocks:['centres'],risk:'Low',c:1,s:1,p:2,
+  gives:'The servers and racks that hold the chips. Core42 runs Dell servers with Nvidia chips and liquid cooling, managing more than 70 MW.',
+  riskTxt:'Servers are the easiest hardware to replace, because several makers build similar machines. But none are made in the UAE, and they carry export-controlled chips.',
+  doing:'G42 companies already use more than one maker: Dell at Core42 and Cisco servers for the AMD site. Supermicro and EHC Investment, part of Abu Dhabi’s IHC, have announced plans for modular AI data centres in the UAE.',src:[['Dell',U.dell],['Cisco',U.g42cisco],['Zawya',U.smci]]},
+ {id:'cisco',st:'network',name:'Cisco',country:'United States',blocks:['centres'],risk:'Low',c:1,s:2,p:2,
+  gives:'The wiring of the AI data centre: switches, optics, firewalls and security. Cisco provides the network for Stargate UAE and the servers, switches and firewalls for G42’s AMD site.',
+  riskTxt:'The network inside an AI data centre comes from a small number of US firms, and deployment needs US licences.',
+  doing:'Cisco gives G42 a networking supplier that is not tied to its main chip supplier.',src:[['Cisco',U.g42cisco],['Abu Dhabi Media Office',U.stargate]]},
+ {id:'fuel',st:'power',name:'Nuclear fuel suppliers',country:'South Korea, France',blocks:['power'],risk:'Low',c:1,s:2,p:1,
+  gives:'Fuel for the Barakah plant: fuel assemblies from KEPCO Nuclear Fuel and Framatome, with uranium and enrichment from several other countries.',
+  riskTxt:'Barakah depends on imported fuel, but from several suppliers in different countries.',
+  doing:'ENEC signed a new fuel agreement with Framatome in 2025 to diversify its supply chain.',src:[['World Nuclear News',U.wnn],['Abu Dhabi Media Office',U.frama]]},
+ {id:'msapps',st:'apps',name:'Microsoft 365 and Copilot',country:'United States',blocks:['daily','data'],risk:'Medium',c:3,s:3,p:2,
+  gives:'The email, documents, meetings and AI assistant that much of government and business works in every day. Abu Dhabi’s government runs on Core42’s government cloud, which is powered by Microsoft Azure and is meant to handle more than 11 million digital interactions a day.',
+  riskTxt:'The data can stay in the UAE while the software stays American. Microsoft writes the code, ships the updates and answers to US law. In June 2025 a Microsoft executive told the French Senate under oath that he could not guarantee data would never be handed to US authorities, adding that it had never happened.',
+  doing:'Core42 operates the government cloud with its own controls layer. Since early 2026 Copilot prompts and answers for qualified UAE organisations are processed inside the country, an arrangement developed with the Cyber Security Council. The October 2026 data sovereignty rules set out what must stay under UAE control.',src:[['Abu Dhabi Media Office',U.adgov],['Microsoft',U.copilot],['The Register',U.reg],['Al Tamimi',U.tamimi]]},
+ {id:'palantir',st:'apps',name:'Palantir (through Aither)',country:'United States',blocks:['daily','data'],risk:'Medium',c:2,s:3,p:2,
+  gives:'Software that pulls an organisation’s data together and supports its decisions. Dubai Holding has used it since early 2024, and in November 2025 the two launched Aither, a joint venture to bring it to government and business across the UAE.',
+  riskTxt:'This kind of software sits across an organisation’s most sensitive data and becomes part of how it decides. It is proprietary, so the know-how stays with the maker and leaving is slow. The announcement does not say where data is hosted or who controls it.',
+  doing:'The joint venture is designed to keep value and skills in the UAE: its stated aims include transferring knowledge, building national talent and setting governance rules. G42’s Presight offers a UAE-owned alternative for similar work.',src:[['Dubai Media Office',U.aither]]},
+ {id:'databricks',st:'apps',name:'Databricks',country:'United States',blocks:['data','daily'],risk:'Low',c:1,s:2,p:2,
+  gives:'A data and AI platform used by UAE companies including Al-Futtaim and Etihad Airways. It plans to open an Abu Dhabi office in early 2027.',
+  riskTxt:'A US-made platform that itself runs on top of foreign clouds, so it adds a second foreign layer above the first. Alternatives exist, which keeps the risk lower.',
+  doing:'Abu Dhabi’s MGX co-led Databricks’ $5 billion funding round in August 2026, giving the UAE an ownership stake, and the new office brings staff into the country.',src:[['Fortune',U.dbx]]},
+ {id:'oraapps',st:'apps',name:'Oracle business applications',country:'United States',blocks:['daily','data'],risk:'Medium',c:2,s:3,p:2,
+  gives:'The finance, HR and procurement systems of the Abu Dhabi government. Oracle Fusion applications have been live across 25 government entities since December 2024, with more than 15,000 daily users of Oracle’s cloud.',
+  riskTxt:'These are the systems that pay salaries and suppliers. They are among the hardest software to replace, and the maker controls the features, the updates and the price.',
+  doing:'They run in dedicated Oracle systems on Core42 infrastructure, and the project states that sensitive government data does not leave the emirate. Using Oracle next to Microsoft also avoids putting everything with one supplier.',src:[['Nvidia',U.orafusion],['Oracle',U.orasuper]]},
+ {id:'sap',st:'apps',name:'SAP',country:'Germany',blocks:['daily','data'],risk:'Low',c:2,s:3,p:1,
+  gives:'Business software for large companies and the public sector. SAP has run a data centre in Dubai since 2018 as part of a $200 million UAE investment, and partnered with G42 Cloud in 2022 to serve public bodies and regulated firms.',
+  riskTxt:'Core business systems are slow and costly to move. The policy risk is lower than for US suppliers because the maker sits under German and EU law.',
+  doing:'A European supplier spreads the UAE’s software reliance across more than one legal system. Since 2025 SAP also offers a version that runs entirely on the customer’s own site.',src:[['The National',U.sapdc],['The National',U.sapg42],['SAP',U.sapsov]]},
+ {id:'saas',st:'apps',name:'Salesforce, ServiceNow and Snowflake',country:'United States',blocks:['daily','data'],risk:'Low',c:1,s:2,p:2,
+  gives:'Customer, workflow and data tools used across UAE business and government. All three now offer UAE hosting: Salesforce since December 2023, ServiceNow from 2025 and Snowflake on a second cloud since January 2026.',
+  riskTxt:'Each is a US application sitting on another US company’s cloud: Salesforce and Snowflake on AWS, ServiceNow on Microsoft Azure. Local hosting keeps the data here, but there are two foreign suppliers in the chain instead of one.',
+  doing:'Alternatives exist for each, and customer data stays in the UAE. Emirates Post is among the named local customers.',src:[['Salesforce',U.sfdc],['ServiceNow',U.snow],['Snowflake',U.snowflake]]},
+ {id:'mobile',st:'apps',name:'Apple and Google phone software',country:'United States',blocks:['daily'],risk:'Medium',c:3,s:3,p:2,
+  gives:'The operating systems and app stores on almost every phone in the UAE. Android held 73% and Apple’s iOS 27% of the market in September 2026.',
+  riskTxt:'Every app, including government apps and UAE-built AI assistants, reaches people through two US companies’ stores, on their terms. No practical third option exists.',
+  doing:'This is shared by nearly every country. Government services are also offered through the web, which does not depend on an app store.',src:[['StatCounter',U.statc]]},
+ {id:'secsw',st:'apps',name:'Security software (Microsoft, Google)',country:'United States',blocks:['rules','data'],risk:'Medium',c:2,s:2,p:2,
+  gives:'Tools that find weaknesses and watch for attacks. In September 2026 Microsoft, the Cyber Security Council and Core42 announced a rollout of Microsoft’s AI security tool across UAE government entities. Google Cloud is setting up a cybersecurity centre in Abu Dhabi.',
+  riskTxt:'Security tools see more of a system than any other software and update constantly, so they carry the questions about updates and usage data in their sharpest form.',
+  doing:'The rollout goes through Core42’s government cloud and the Council’s national AI testing lab. The Council and CPX have also launched the UAE Cyber Factory to build home-grown security products.',src:[['Microsoft',U.mdash],['Google Cloud',U.gcyber],['G42',U.cyberfac]]},
+ {id:'gcloud',st:'cloud',name:'Google Cloud',country:'United States',blocks:['centres','daily'],risk:'Low',c:1,s:1,p:2,
+  gives:'Cloud and AI services, including the Gemini models. Google has no cloud data centres in the UAE; its Middle East ones are in Doha, Dammam and Tel Aviv. Its role here is through partnerships: a cybersecurity centre in Abu Dhabi with the Cyber Security Council, and an exploratory agreement with the Abu Dhabi Department of Energy.',
+  riskTxt:'UAE organisations that use Google Cloud are served from outside the country, which is the weakest position for sovereignty: the data does not stay here. Exposure is limited today because the UAE government’s main platforms run on Microsoft, Oracle and AWS.',
+  doing:'Google has said it will invest in cloud capabilities in the UAE with the Council’s backing. None has been announced for the UAE. Sensitive work goes to the government clouds run by Core42, du and e&.',src:[['Google Cloud status page',U.gstatus],['Abu Dhabi Media Office',U.gcoe],['Abu Dhabi Media Office',U.gdoe]]},
+ {id:'vmware',st:'cloud',name:'VMware (Broadcom)',country:'United States',blocks:['centres'],risk:'Medium',c:2,s:2,p:1,
+  gives:'The software layer that lets one physical server act as many. Moro Hub, the digital arm of Dubai’s electricity and water authority, builds its private and government cloud services on it.',
+  riskTxt:'A lesson in licence risk. After Broadcom bought VMware it ended permanent licences and moved customers to three-year subscriptions; European cloud providers reported price rises of 800% to 1,500%.',
+  doing:'Open-source alternatives exist, and the UAE’s other government clouds are built on different technology, so the exposure is limited to those who chose it.',src:[['Zawya',U.moro],['The Register',U.vmware]]},
+ {id:'telco',st:'network',name:'Mobile network equipment (Huawei, Ericsson)',country:'China, Sweden',blocks:['centres','daily'],risk:'Medium',c:2,s:3,p:3,
+  gives:'The radio and core equipment of the UAE’s 5G networks, which carry AI services to phones. e& deployed new Huawei radio units on its live network in August 2025 and signed a multi-year deal with Ericsson for its 5G core in October 2025.',
+  riskTxt:'The UAE sits between two technology powers here. To complete its Microsoft partnership, G42 had to remove Chinese equipment from its facilities, while the national mobile networks still use it.',
+  doing:'Operators buy from more than one country, which keeps choice open, and Chinese equipment has been kept out of the AI data centres where US chips are installed.',src:[['e&',U.huawei],['Ericsson',U.ericsson],['L’Orient Today, citing CSIS',U.lorient]]},
+ {id:'alibaba',st:'cloud',name:'Alibaba Cloud',country:'China',blocks:['centres','models'],risk:'Low',c:1,s:1,p:2,
+  gives:'Two data centres in Dubai, the first opened in 2016 and the second in October 2025, offering cloud services and Alibaba’s Qwen AI models. Wio Bank is among the users.',
+  riskTxt:'Small next to the US providers. It gives UAE firms a non-US option, but one under Chinese law, and it has to be kept apart from the US-supplied AI infrastructure.',
+  doing:'Its presence shows the UAE keeps more than one door open. Customers choose it case by case.',src:[['Dubai Media Office',U.alibaba]]},
+ {id:'solar',st:'power',name:'Solar panels and batteries (CATL, Jinko, JA Solar)',country:'China',blocks:['power'],risk:'Low',c:3,s:2,p:1,
+  gives:'The equipment for Abu Dhabi’s $6 billion round-the-clock solar project: 5.2 GW of panels from Jinko and JA Solar and 19 GWh of batteries from CATL, designed to deliver 1 GW of clean power day and night.',
+  riskTxt:'China makes most of the world’s panels and batteries, so new projects depend on it. But hardware like this keeps working once installed. It needs no licence and no daily updates, which makes it a lighter dependency than software.',
+  doing:'Masdar owns and operates the plant, and the power mix also includes nuclear and gas.',src:[['Energy-Storage.news',U.masdar]]},
+ {id:'mistral',st:'models',name:'Mistral AI',country:'France',blocks:['models'],risk:'Low',c:1,s:1,p:1,
+  gives:'A European AI lab. G42 and Mistral agreed in May 2025 to build AI platforms together and to work with MBZUAI on research. Abu Dhabi’s MGX is a partner in the French data-centre venture where Mistral is the main tenant.',
+  riskTxt:'Limited. Mistral is smaller than the US labs, and the partnership is still young.',
+  doing:'This itself reduces the risk: a model partner outside the United States, with UAE money and research ties in it.',src:[['The National',U.mistral],['Semafor',U.mgxfr]]},
+ {id:'cerebras',st:'design',name:'Cerebras',country:'United States',blocks:['chips'],risk:'Low',c:1,s:1,p:2,
+  gives:'An alternative kind of AI chip. G42 holds a stake, and the two unveiled a very large AI chip in February 2026.',
+  riskTxt:'Small today, still subject to US export rules, and its chips are made by TSMC like its rivals’. But it reduces reliance on a single chip supplier.',
+  doing:'This itself reduces the risk: a second source of AI computing with UAE ownership in it.',src:[['Semafor',U.semafor],['Gulf News',U.gnchip],['Cerebras',U.wse]]},
+ {id:'minerals',st:'materials',name:'Critical mineral refiners',country:'China',blocks:['chips'],risk:'Medium',c:3,s:3,p:2,
+  gives:'The refined gallium, germanium and rare earths that go into chips, fibre-optic cables and the magnets inside data centre equipment. China supplies more than 90% of the world’s gallium and rare earths.',
+  riskTxt:'China has tightened export controls on these materials since 2023, and widened them sharply in 2025. The UAE does not buy them directly. They arrive inside chips and equipment made elsewhere, so a squeeze would reach the UAE through its suppliers.',
+  doing:'The UAE signed a framework with the US in February 2026 to secure supplies of critical minerals and rare earths. Emirates Global Aluminium is exploring gallium production in Abu Dhabi, and UAE companies have bought into mines abroad.',src:[['International Energy Agency, 2026 outlook',U.iea26],['International Energy Agency, on export controls',U.ieactl],['CSIS',U.gallium],['The National',U.minfw]]},
+ {id:'gemini',st:'models',name:'Google (Gemini)',country:'United States',blocks:['models'],risk:'Medium',c:2,s:1,p:2,
+  gives:'The second most used AI chatbot in the UAE, with about 34% of chatbot use in October 2026. In October 2025 the UAE government and Google gave every university student a free one-year subscription to Gemini Pro.',
+  riskTxt:'Google has no cloud data centres in the UAE, so what people type into Gemini is handled abroad. A generation of students is also learning on a foreign product.',
+  doing:'Sensitive work goes to the UAE-run government clouds, and UAE-built models offer an alternative for Arabic.',src:[['StatCounter',U.statai],['The National',U.gemstu],['Google Cloud status page',U.gstatus]]},
+ {id:'anthropic',st:'models',name:'Anthropic (Claude)',country:'United States',blocks:['models'],risk:'Low',c:2,s:1,p:2,
+  gives:'The Claude models. Core42’s Compass model list names Claude Opus 4.8, Opus 4.6 and Sonnet 4.6, and Claude has about 5% of chatbot use in the UAE. Abu Dhabi’s MGX is an investor in the company.',
+  riskTxt:'Built and governed in the US, like OpenAI’s models. MGX’s stake gives the UAE no say over where the models can be offered.',
+  doing:'Core42 lists Claude alongside models from several other makers, which makes it easier to switch. Its model list marks the three Claude models’ location as “Global”, not a UAE data centre.',src:[['Core42',U.cmodels],['StatCounter',U.statai],['Semafor',U.mgxanth]]},
+ {id:'llama',st:'models',name:'Meta (Llama) and other openly shared models',country:'United States',blocks:['models'],risk:'Low',c:1,s:1,p:1,
+  gives:'AI models that their makers publish for anyone to download and run on their own computers. Core42’s Compass model list names Meta’s Llama (two versions), OpenAI’s open gpt-oss models and Cohere’s models.',
+  riskTxt:'Low. Once downloaded, a copy keeps working whatever its maker later decides. New versions still come from abroad.',
+  doing:'This is the route that gives the most control over a foreign model. Core42’s model list marks its two Llama models, and most of its gpt-oss builds, as running in the UAE.',src:[['Core42',U.cmodels],['Khaleej Times',U.gptoss]]},
+ {id:'cnmodels',st:'models',name:'Chinese models (DeepSeek, Qwen, Zhipu)',country:'China',blocks:['models'],risk:'Low',c:1,s:1,p:2,
+  gives:'Chinese models, named in Core42’s Compass model list alongside American ones: several DeepSeek and Qwen versions. DeepSeek’s own chatbot has well under 1% of chatbot use in the UAE.',
+  riskTxt:'They add choice beyond American suppliers. But in October 2026 the US ordered its federal agencies to stop using DeepSeek, citing the risk of data reaching China, so their use in sensitive work is a delicate question for a close US partner.',
+  doing:'Offering them through a UAE operator keeps the choice in UAE hands. Core42’s model list marks the DeepSeek and Qwen models’ location as “UAE”, though it does not explain what that label covers.',src:[['Core42',U.cmodels],['StatCounter',U.statai],['Khaleej Times',U.dsban]]}
+];
+const META={updated:'2026-11-29',checked:'2026-11-29',staleAfterDays:45,log:[
+ ['2026-11-29','Rebuilt the site around three parts: why it matters, the UAE’s stack, and build your own. Added what keeps the United States and China from 100%, and the UAE’s four levers (local projects, joint ventures, strategic investments, agreements and rules). Removed the Compare, Building blocks and Dependencies pages and rewrote technical terms in plain words. Revised the United States estimate from 92% to 89% to reflect its reliance on Taiwan for chip making. Replaced every citation of Tom’s Hardware, Wccftech, The Next Web and The Gulf Tape with accepted sources, and removed two claims that had no accepted source. Updated the MGX and Aligned entry: the deal was completed in July 2026. Added raw materials as a tenth layer, and the other AI models in use in the UAE.'],
+ ['2026-11-29','Full audit of every source link and claim. Corrected the subsea cable entry, the Mubadala holding in GlobalFoundries (about 73%), the Khazna and Siemens source, and the wording on the G42, Cisco and AMD site. Added sources to every UAE organisation and every what-if event. Added Jais 3 and Falcon-Emirati.']
+]};
+const news=[
+ ['Apr 2027','Upcoming','Chips','US chip approval for G42 and Core42 is due for renewal',['US Federal Register',U.fr],'2027-04-06'],
+ ['Nov 2026','Confirmed','AI in daily life','OpenAI signs four Abu Dhabi deals, including AI checks on government permits and a five-year agreement with G42’s Inception42',['Khaleej Times',U.oaiad]],
+ ['Oct 2026','Confirmed','AI models','MBZUAI and Inception42 release Jais 3, a family of six open Arabic models, built with Cerebras',['Gulf News',U.jais3]],
+ ['Oct 2026','Confirmed','AI models','TII releases Falcon-Emirati, a model for Emirati Arabic, with new speech and document-reading models',['Gulf News',U.falconem]],
+ ['Oct 2026','Confirmed','Data','New national data-sovereignty rules for cloud users and providers',['Al Tamimi',U.tamimi]],
+ ['Oct 2026','Confirmed','AI in daily life','Databricks says it will open an Abu Dhabi office in early 2027',['Fortune',U.dbx]],
+ ['Sep 2026','Confirmed','Data centres','AWS says it cannot restore one of its three UAE sites, six months after the March strikes',['The National',U.awsrestore]],
+ ['Sep 2026','Confirmed','Rules and safety','Microsoft, the Cyber Security Council and Core42 announce an AI security tool rollout across UAE government',['Microsoft',U.mdash]],
+ ['Sep 2026','Confirmed','Data centres','Khazna and Siemens sign a memorandum on next-generation power design for AI data centres',['Gulf Today',U.siemens]],
+ ['Jul 2026','Confirmed','Chips','The US moves the UAE to its most favourable export group, with chip access limited to approved entities',['US Federal Register',U.fr]],
+ ['Jun 2026','Confirmed','Rules and safety','The UAE establishes a Federal Authority for Artificial Intelligence and Data',['Morgan Lewis',U.ml6]],
+ ['Mar 2026','Confirmed','Data centres','Strikes take two AWS data centres in the UAE offline; the 5 GW campus is later redesigned into hardened, spread-out sites',['Fortune',U.fortune]],
+ ['Feb 2026','Confirmed','Raw materials','The UAE and the US sign a framework to secure supplies of critical minerals and rare earths',['The National',U.minfw]],
+ ['Feb 2026','Confirmed','Chips','G42 and Cerebras unveil a very large AI chip at the World Governments Summit',['Gulf News',U.gnchip]],
+ ['Jan 2026','Confirmed','AI models','Falcon-H1 Arabic tops the Open Arabic LLM Leaderboard',['TII',U.tii]],
+ ['Nov 2025','Confirmed','AI in daily life','Dubai Holding and Palantir launch Aither, a joint venture to spread AI software across the UAE',['Dubai Media Office',U.aither]],
+ ['Oct 2025','Confirmed','Data','Microsoft announces that Copilot data for UAE organisations will be processed inside the country',['Microsoft',U.copilot]],
+ ['Oct 2025','Confirmed','Chips','G42 and Cisco announce an AI computing site built on AMD chips, pending US licences',['Cisco',U.g42cisco]],
+ ['Sep 2025','Confirmed','Data centres','Cable cuts in the Red Sea slow internet traffic in the UAE',['The National',U.redsea]],
+ ['Jul 2025','Confirmed','Power','ENEC signs a fuel agreement with Framatome to diversify supply for Barakah',['Abu Dhabi Media Office',U.frama]]
+];
+const tiers=[
+ ['Tier 1','Primary sources',[['UAE National Strategy for AI 2031',U.strat],['UAE Cabinet','https://uaecabinet.ae/en'],['WAM','https://www.wam.ae/en'],['Abu Dhabi Media Office','https://www.mediaoffice.abudhabi/en/'],['Dubai Media Office','https://www.mediaoffice.ae/en/'],['UAE Cyber Security Council',U.csc],['UAE Legislation','https://uaelegislation.gov.ae/en'],['US Federal Register','https://www.federalregister.gov/'],['US Bureau of Industry and Security','https://www.bis.gov/']]],
+ ['Tier 2','Established news',[['Reuters','https://www.reuters.com'],['Bloomberg','https://www.bloomberg.com'],['Financial Times','https://www.ft.com'],['The National','https://www.thenationalnews.com'],['Gulf News','https://gulfnews.com'],['Khaleej Times','https://www.khaleejtimes.com']]],
+ ['Tier 3','Independent research',[['OECD.AI','https://oecd.ai/en/dashboards/policy-initiatives'],['Stanford HAI AI Index','https://hai.stanford.edu/ai-index'],['Brookings','https://www.brookings.edu/wp-content/uploads/2026/02/20260217_AI_sovereignty_final.pdf'],['Carnegie Endowment','https://carnegieendowment.org/research/2026/09/operationalizing-ai-sovereignty-through-agency-interoperability-and-openness'],['Georgetown CSET',U.cset],['Epoch AI','https://epoch.ai/data/ai-models'],['International Energy Agency','https://www.iea.org/reports/energy-and-ai'],['SemiAnalysis','https://newsletter.semianalysis.com/p/ai-arrives-in-the-middle-east-us-strikes-a-deal-with-uae-and-ksa']]]
+];
+const refs=[
+ ['UAE Cyber Security Council, National Cloud Security Policy','https://u.ae/en/about-the-uae/strategies-initiatives-and-awards/policies/cyber-activities/National-Cloud-Security-Policy'],
+ ['UAE Cyber Security Council, National Cyber Security Policy for AI','https://u.ae/en/about-the-uae/strategies-initiatives-and-awards/policies/cyber-activities/The-National-Cyber-Security-Policy-for-Artificial-Intelligence'],
+ ['Al Tamimi, summary of the UAE data sovereignty rules (Oct 2026)',U.tamimi],
+ ['Tony Blair Institute, Sovereignty in the Age of AI (Jan 2026)',U.tbi],
+ ['Stanford HAI, AI Sovereignty’s Definitional Dilemma (Feb 2026)','https://hai.stanford.edu/news/ai-sovereigntys-definitional-dilemma'],
+ ['World Economic Forum, Sovereign AI: strategic pillars (Apr 2024)','https://weforum.org/agenda/2024/04/sovereign-ai-what-is-ways-states-building'],
+ ['World Economic Forum and Bain, Rethinking AI Sovereignty (Jan 2026)','https://www.weforum.org/whitepapers/rethinking-ai-sovereignty'],
+ ['Georgetown CSET, Assessing Sovereign AI (Aug 2026)','https://cset.georgetown.edu/article/assessing-sovereign-ai-a-two-pronged-framework/'],
+ ['Atlantic Council, Sovereign Remedies (Apr 2025)','https://www.atlanticcouncil.org/in-depth-research-reports/issue-brief/sovereign-remedies-between-ai-autonomy-and-control/'],
+ ['OECD, Blueprint for national AI compute capacity','https://oecd.ai/en/compute-report'],
+ ['Carnegie Endowment, Early lessons in the pursuit of sovereign AI (Jun 2026)','https://carnegieendowment.org/research/2026/06/early-lessons-in-the-pursuit-of-sovereign-ai'],
+ ['Brookings, AI sovereignty country groupings (Feb 2026)','https://www.brookings.edu/wp-content/uploads/2026/02/20260217_AI_sovereignty_final.pdf'],
+ ['BCG and SIA, Strengthening the Global Semiconductor Supply Chain',U.bcg],
+ ['RAND, How Washington Could Leverage Its Gulf AI Deals',U.rand],
+ ['Sastry, Heim et al., Computing Power and the Governance of AI','https://arxiv.org/abs/2402.08797'],
+ ['NVIDIA, Jensen Huang at the World Governments Summit (Feb 2024)','https://blogs.nvidia.com/blog/world-governments-summit/']
+];
+const short={gemini:'Google Gemini',anthropic:'Anthropic',llama:'Meta Llama',cnmodels:'DeepSeek, Qwen',minerals:'China’s mineral refiners',msapps:'Microsoft 365',palantir:'Palantir',oraapps:'Oracle apps',mobile:'Apple, Google',secsw:'Security tools',saas:'Salesforce +2',databricks:'Databricks',memory:'SK Hynix, Samsung, Micron',powergear:'Siemens, GE Vernova',fuel:'Nuclear fuel',solar:'CATL, Jinko',cables:'Subsea cables',telco:'Huawei, Ericsson',dell:'Dell, Supermicro',aws:'AWS',vmware:'VMware',gcloud:'Google Cloud',alibaba:'Alibaba Cloud',bis:'US Commerce Dept',talent:'Global AI talent',mistral:'Mistral'};
+const SCORE=[['daily','Applications in daily use',100,100],['models','AI models',100,88],['data','Data and cloud',88,100],['centres','Data centres',100,100],['chips','Chips',63,50],['power','Power',88,100],['people','People and skills',100,88],['rules','Rules and safety',75,100]];
+
+/* ---------- the nine layers, top of the stack first in the display ---------- */
+const layers=[
+ {k:'materials',n:'Raw materials',what:'The metals that chips, cables and magnets are made from, such as gallium, germanium, rare earths and copper.',lvl:0,uae:'Refined abroad, mostly in China, and reaching the UAE inside imported chips and equipment. The UAE has started to build a position through a gallium project, mining stakes and an agreement with the US.',src:[['International Energy Agency',U.iea26]]},
+ {k:'design',n:'Chip design',what:'Drawing the blueprint for an AI chip.',lvl:0,uae:'All AI chips used in the UAE are designed abroad, mostly by Nvidia.'},
+ {k:'making',n:'Chip factories',what:'Turning the blueprint into a physical chip. Only a few factories in the world can make the most advanced ones.',lvl:0,uae:'There is no advanced chip factory in the UAE. In 2024 the Wall Street Journal reported early talks with TSMC and Samsung about building one. Nothing has been confirmed since.',src:[['The Japan Times, citing the Wall Street Journal','https://japantimes.co.jp/business/2024/09/23/tech/tsmc-samsung-chip-factories-uae'],['The National',U.nathub]]},
+ {k:'memory',n:'Memory chips',what:'The fast memory every AI chip needs beside it.',lvl:0,uae:'All imported. It arrives inside finished chips and servers.'},
+ {k:'servers',n:'Servers',what:'The computers that hold the chips, stacked in racks.',lvl:0,uae:'All imported, then installed and run by UAE companies.'},
+ {k:'network',n:'Networks and cables',what:'The wiring inside a data centre, and the undersea cables that connect it to the world.',lvl:1,uae:'Shared. e& and du own the national networks and the cable landing points. The equipment and the cables themselves are international.'},
+ {k:'power',n:'Power and cooling',what:'AI data centres use as much electricity as a city, and must be kept cool.',lvl:1,uae:'Shared. The power plants are UAE-owned and run. The turbines, fuel, panels and batteries are imported.'},
+ {k:'cloud',n:'Data centres and cloud',what:'The buildings full of servers, and the software that lets many customers share them.',lvl:2,uae:'UAE-led. UAE companies build and own the buildings and run the government clouds. The cloud software is foreign.'},
+ {k:'models',n:'AI models',what:'The trained “brains” that answer questions, write and reason.',lvl:2,uae:'UAE-led for Arabic. The most capable general models are American, and they dominate everyday use: ChatGPT and Gemini together account for about 83% of AI chatbot use in the UAE.',src:[['StatCounter, October 2026',U.statai]]},
+ {k:'apps',n:'Applications',what:'The software people actually use: assistants, office tools, government services.',lvl:1,uae:'Shared. UAE-built services sit on mostly foreign software.'}
+];
+const lname=k=>({policy:'Across every layer',people:'People'}[k]||layers.find(s=>s.k===k).n);
+const stWord=['Mostly from abroad','Shared','UAE-led'];
+const riskRank={High:0,Medium:1,Low:2};
+const lv=n=>`<span class="lv">${[1,2,3].map(i=>`<i class="${i<=n?'f':''}"></i>`).join('')}</span>`;
+const lvWord=n=>['','Low','Medium','High'][n];
+
+/* ---------- the UAE's levers ---------- */
+const LEV={
+ local:{n:'Local projects',one:'Built, owned and run in the UAE',buys:'Real control. The asset is here, under UAE law, run by UAE organisations.',not:'It only works in layers where the UAE can build today. The parts inside are often still imported.'},
+ jv:{n:'Joint ventures and partnerships',one:'A UAE company running foreign technology',buys:'World-class technology arrives quickly, and a UAE company holds the data, the keys and the customer relationship.',not:'The technology stays foreign. Its maker still writes the updates and answers to its own government.'},
+ inv:{n:'Strategic investments',one:'A stake in a foreign company',buys:'Influence, early access, know-how and financial returns.',not:'A stake does not give control of supply. The company still follows its home country’s rules.'},
+ gov:{n:'Agreements and rules',one:'Deals between governments, and national law',buys:'They keep foreign supply open and set the terms for how data and systems are handled here.',not:'An agreement depends on the other side renewing it. A rule cannot change who makes the technology.'}
+};
+const uae=[
+ {id:'ega',st:'materials',n:'EGA gallium project',lev:'jv',what:'Emirates Global Aluminium, the Tawazun Council and the US company RTX signed a memorandum in May 2025 to explore producing gallium at EGA’s refinery in Abu Dhabi. The partners say it would make the UAE the world’s second-largest producer.',limit:'Not yet. It is at the study stage. If built, it would be a rare case of the UAE supplying a material the chip industry needs.',src:[['Emirates Global Aluminium',U.ega]]},
+ {id:'irh',st:'materials',n:'IRH in Zambian copper',lev:'inv',what:'International Resources Holding, a UAE company, is the majority owner of Zambia’s Mopani Copper Mines and has invested more than $1.1 billion there since 2023.',limit:'No. The mine is abroad, and copper is used in power lines and cabling, not in the chips themselves. It gives the UAE a position in mining.',src:[['Zawya',U.irh]]},
+ {id:'minfw',st:'materials',n:'UAE and US minerals framework',lev:'gov',what:'Signed in Washington in February 2026. The two countries agreed to work together on securing critical minerals and rare earths, including processing, stockpiles and joint investment.',limit:'It is a framework for cooperation. No investment figures have been announced under it yet.',src:[['The National',U.minfw]]},
+ {id:'g42cer',st:'design',n:'G42 in Cerebras',lev:'inv',what:'G42 holds a stake in Cerebras, a US chip designer. The two unveiled a very large AI chip together in February 2026.',limit:'No. A shareholding brings influence and early access. Cerebras chips are still designed in the US, made by TSMC in Taiwan and covered by US export rules.',src:[['Gulf News',U.gnchip],['Cerebras',U.wse],['Semafor',U.semafor]]},
+ {id:'mubgf',st:'making',n:'Mubadala in GlobalFoundries',lev:'inv',what:'Mubadala owns about 73% of GlobalFoundries, a US-based chip maker. None of its factories are in the UAE.',limit:'No. Those factories are abroad and do not make the most advanced chips that AI needs. The value is know-how, revenue and a seat in the industry, which matter if the UAE ever builds a factory of its own.',src:[['The National',U.gf],['The National, on a UAE chip hub',U.nathub]]},
+ {id:'ehc',st:'servers',n:'EHC with Supermicro',lev:'jv',what:'EHC Investment, part of Abu Dhabi’s IHC, has announced plans with the US server maker Supermicro to develop ready-made AI data centre units in the UAE.',limit:'Not yet. It is an announced plan, built on Supermicro’s designs. The servers and chips inside would still come from abroad.',src:[['Zawya',U.smci]]},
+ {id:'eand',st:'network',n:'e&',lev:'local',what:'Runs a national network and lands undersea cables. Its hubs in Fujairah, Kalba, Dubai and Abu Dhabi connect to more than 30 cable systems.',limit:'Partly. It owns the hubs and the national network. The cables are shared international systems and the network equipment is foreign-made.',src:[['e&',U.eandhub],['Ericsson',U.ericsson],['e&, on its Huawei equipment',U.huawei]]},
+ {id:'du',st:'network',n:'du',lev:'local',what:'Runs the second national network and is the UAE landing partner for the new Fibre in Gulf cable.',limit:'Partly. It owns its national network. The cables are shared international systems and the network equipment is foreign-made.',src:[['Fortune',U.fortcable]]},
+ {id:'enec',st:'power',n:'ENEC',lev:'local',what:'Runs the Barakah nuclear plant, which supplies about a quarter of the UAE’s electricity.',limit:'Largely. The plant is UAE-owned and run. The fuel and major equipment are imported, with fuel contracts spread across several countries.',src:[['Khaleej Times',U.ktbarakah],['World Nuclear News',U.wnn],['Abu Dhabi Media Office',U.frama]]},
+ {id:'masdar',st:'power',n:'Masdar',lev:'local',what:'Owns and operates the round-the-clock solar and battery project in Abu Dhabi.',limit:'Largely. The plant is UAE-owned and run. The panels and batteries are made in China, but they keep working once installed.',src:[['Energy-Storage.news',U.masdar]]},
+ {id:'khazna',st:'cloud',n:'Khazna',lev:'local',what:'Builds and owns data centres, with about 250 MW running.',limit:'Yes, for the buildings. They are UAE-built and UAE-owned. The servers, chips and cooling equipment inside them are foreign.',src:[['Zawya',U.zawya],['Gulf Today',U.siemens]]},
+ {id:'stargate',st:'cloud',n:'Stargate UAE',lev:'jv',what:'A 1 GW AI computing site in Abu Dhabi. G42 builds it, OpenAI and Oracle operate it, and it runs on Nvidia chips.',limit:'Partly. The computing power is in the UAE and a UAE company builds it. The chips, the AI models and the day-to-day operation rely on US companies.',src:[['Abu Dhabi Media Office',U.stargate],['OpenAI',U.openai],['Brookings','https://www.brookings.edu/wp-content/uploads/2026/02/20260217_AI_sovereignty_final.pdf']]},
+ {id:'core42',st:'cloud',n:'Core42',lev:'jv',what:'A G42 company that runs the cloud used by the Abu Dhabi government, built on Microsoft technology. Its Compass service also lists AI models from many makers side by side, including OpenAI, Anthropic, Meta, Mistral, DeepSeek and the UAE’s own K2 Think.',limit:'Partly. A UAE operator holds the data and the keys, but the platform is Microsoft’s and cannot be kept current without Microsoft.',src:[['DCD',U.dcd],['Abu Dhabi Media Office',U.adgov],['Microsoft and Core42',U.mscore],['Core42',U.compass]]},
+ {id:'dutech',st:'cloud',n:'du Tech',lev:'jv',what:'Runs the National Hypercloud for government entities, built on Oracle technology.',limit:'Partly. A UAE operator runs it, but the platform is Oracle’s and depends on Oracle for updates.',src:[['du press release, via Zawya',U.hyper]]},
+ {id:'eent',st:'cloud',n:'e& enterprise',lev:'jv',what:'Manages the UAE Sovereign Launchpad, a government cloud hosted with Amazon Web Services.',limit:'Partly. A UAE company manages it, but it is hosted in AWS data centres on AWS technology.',src:[['Computer Weekly',U.launchpad]]},
+ {id:'moro',st:'cloud',n:'Moro Hub',lev:'jv',what:'The digital arm of Dubai’s electricity and water authority. It offers cloud services built on VMware software.',limit:'Partly. A UAE operator, on software licensed from the US company Broadcom.',src:[['Zawya',U.moro],['The Register',U.vmware]]},
+ {id:'mgxdc',st:'cloud',n:'MGX in Aligned',lev:'inv',what:'MGX, Abu Dhabi’s AI investment company, bought the US firm Aligned Data Centers in July 2026 together with BlackRock’s infrastructure arm and the AI Infrastructure Partnership. The deal valued Aligned at about $40 billion. Aligned has 51 sites across the US and Latin America.',limit:'No. Those data centres are abroad. The value is scale, know-how and returns.',src:[['Abu Dhabi Media Office, on the completed deal','https://www.mediaoffice.abudhabi/en/technology/mgx-aip-and-blackrocks-gip-complete-acquisition-of-aligned-data-centers/'],['Abu Dhabi Media Office, on the announcement','https://www.mediaoffice.abudhabi/en/technology/mgx-artificial-intelligence-infrastructure-partnership-and-blackrocks-global-infrastructure-partners-to-acquire-aligned-data-centers/']]},
+ {id:'tii',st:'models',n:'TII',lev:'local',what:'Builds the Falcon models. Falcon-H1 Arabic topped the Open Arabic LLM Leaderboard in January 2026, and Falcon-Emirati followed in October.',limit:'Yes for Arabic and many everyday tasks. On the hardest general problems it is behind the largest US models, and it is trained on foreign chips.',src:[['TII',U.tii],['Gulf News',U.falconem]]},
+ {id:'mbzuai',st:'models',n:'MBZUAI',lev:'local',what:'The AI university behind the K2 Think model. It also trains the specialists the other layers need.',limit:'Yes for many tasks. It is behind the largest US models on the hardest problems.',src:[['MBZUAI',U.mbz],['Gulf News',U.jais3]]},
+ {id:'inception',st:'models',n:'Inception',lev:'local',what:'The G42 company behind the Jais Arabic models. Jais 3, built with MBZUAI and Cerebras, was released as six open models in October 2026.',limit:'Yes for Arabic. It is behind the largest US models on the hardest general problems.',src:[['Gulf News',U.jais3],['Abu Dhabi Media Office',U.jais]]},
+ {id:'mgxai',st:'models',n:'MGX in OpenAI, Anthropic and xAI',lev:'inv',what:'MGX has invested in OpenAI, Anthropic and xAI, three of the leading US AI model makers. Its first fund closed at $49 billion in July 2026.',limit:'No. A stake brings returns and a relationship. It gives no right to the models and no say over where they can be sold.',src:[['The National, on the $49 billion fund',U.mgx1],['The National, on the Anthropic investment',U.mgx2],['Semafor',U.mgxanth]]},
+ {id:'tamm',st:'apps',n:'TAMM',lev:'local',what:'Abu Dhabi’s government services app, with more than 1,100 services and an AI assistant that can complete some of them for the user.',limit:'Yes, as a service designed and run by the Abu Dhabi government. It still relies on the cloud layers beneath it, which use foreign technology.',src:[['Abu Dhabi Media Office',U.tamm],['Abu Dhabi Media Office, on the Microsoft and G42 partnership',U.adgov]]},
+ {id:'presight',st:'apps',n:'Presight',lev:'local',what:'A G42 company building data and AI applications for government and business.',limit:'Partly. It gives a UAE-owned option for work that would otherwise go to foreign data platforms.',src:[['Gulf News',U.presight]]},
+ {id:'cpx',st:'apps',n:'CPX',lev:'local',what:'The national cybersecurity company, building home-grown security products with the Cyber Security Council.',limit:'Partly. It works alongside foreign security tools today, with the aim of replacing more of them over time.',src:[['G42',U.cyberfac]]},
+ {id:'aither',st:'apps',n:'Aither',lev:'jv',what:'A joint venture between Dubai Holding and the US company Palantir, launched in November 2025 to bring Palantir’s AI software to UAE organisations.',limit:'Partly. A UAE-anchored company delivers and supports it. The software is Palantir’s.',src:[['Dubai Media Office',U.aither]]},
+ {id:'inc42',st:'apps',n:'Inception42 with OpenAI',lev:'jv',what:'G42’s Inception42 signed a five-year agreement with OpenAI in November 2026 to build AI products for UAE government and large organisations.',limit:'Partly. A UAE company does the building and keeps the know-how. The models underneath are OpenAI’s.',src:[['Khaleej Times',U.oaiad]]},
+ {id:'usdeal',st:'policy',n:'US chip approval',lev:'gov',what:'In July 2026 the US moved the UAE to its most favourable export group for AI chips, with access limited to approved organisations. G42 and Core42 are approved until 6 April 2027.',limit:'It keeps the supply open. It does not make it permanent. The approval needs renewing, and the decision sits in Washington.',src:[['US Federal Register',U.fr],['Morgan Lewis',U.ml7]]},
+ {id:'rules',st:'policy',n:'National data rules',lev:'gov',what:'National rules from October 2026 set three levels for what data must stay under UAE control. A Federal Authority for AI and Data was created in June 2026.',limit:'Rules decide where data sits and who may run the systems. They cannot change who makes the technology.',src:[['Al Tamimi',U.tamimi],['Morgan Lewis',U.ml6]]}
+];
+const pillName={ega:'EGA gallium',irh:'IRH copper',minfw:'US minerals pact',g42cer:'G42 stake',mubgf:'Mubadala stake',ehc:'EHC, Supermicro',mgxdc:'MGX stake',mgxai:'MGX stakes',inc42:'Inception42'};
+
+/* ---------- what-if events ---------- */
+const scenarios=[
+ {k:'export',n:'The US chip approval is not renewed',src:[['US Federal Register',U.fr],['Morgan Lewis',U.ml7],['Abu Dhabi Media Office',U.stargate]],
+  what:'No new advanced AI chips, or the servers that carry them, could be shipped to the UAE. Growth in AI computing would stop at what is already installed.',
+  holds:'Chips already in UAE data centres keep running. AI models that are already trained keep working, and so do power, networks and everyday applications.',
+  uae:'The US moved the UAE to its most favourable export group in July 2026, and the partnership rests on agreements between the two governments. Approval for G42 and Core42 comes up for renewal on 6 April 2027.',
+  groups:[
+   {t:'d',why:'Could no longer ship to the UAE. The rule covers every US-designed AI chip and the servers built around them.',p:['bis','nvidia','amd','cerebras','dell','cisco'],u:['usdeal']},
+   {t:'k',why:'Planned expansion stalls. New data centres would have buildings and power but no new chips to fill them.',p:['microsoft','oracle','aws','openai'],u:['khazna','stargate','core42','eent']},
+   {t:'k',why:'Training larger UAE models needs more computing than is installed today.',u:['tii','mbzuai','inception','g42cer']}]},
+ {k:'taiwan',n:'Chip making in Taiwan is disrupted',src:[['BCG and SIA',U.bcg],['Georgetown CSET',U.cset],['Cerebras',U.wse],['The National',U.gf]],
+  what:'Nvidia, AMD and Cerebras all rely on the same factories. New chips would stop for every buyer in the world at once, whichever brand they had chosen.',
+  holds:'Installed computing keeps running. No country can solve this alone: Taiwan holds about 92% of the world’s most advanced chip-making capacity.',
+  uae:'Building computing power early means more is already in the country. Mubadala’s 73% holding in GlobalFoundries gives the UAE a seat in chip making, though not at the most advanced level.',
+  groups:[
+   {t:'d',why:'Their chips are made in the same Taiwanese factories.',p:['tsmc','nvidia','amd','cerebras'],u:['g42cer']},
+   {t:'k',why:'Nothing to build with. Servers, memory and chip-making machines all feed or follow the same production line.',p:['dell','cisco','memory','asml']},
+   {t:'k',why:'Expansion stops, and failed hardware cannot be replaced.',p:['microsoft','oracle','aws','openai'],u:['khazna','stargate','core42','dutech','eent','moro']},
+   {t:'k',why:'Phone chips come from the same factories, so new handsets would become scarce.',p:['mobile']}]},
+ {k:'cables',n:'Undersea cables are cut',src:[['The National',U.redsea],['Fortune',U.fortcable],['Semafor',U.iraqcable],['TeleGeography',U.telegeo]],
+  what:'Links to the rest of the world slow down or drop. This happened in September 2025, when two Red Sea cables were cut and UAE internet slowed for days.',
+  holds:'Anything that runs entirely inside the UAE: the government clouds, UAE-built models, and foreign models served from local data centres. This is where local hosting earns its keep.',
+  uae:'e& and du land several cable systems, and new routes are planned, including an overland link through Iraq to Türkiye.',
+  groups:[
+   {t:'d',why:'The cables themselves, and the operators who must reroute traffic.',p:['cables'],u:['eand','du']},
+   {t:'d',why:'Served from outside the UAE, so they slow or drop with the link.',p:['gcloud','mobile']},
+   {t:'k',why:'Hosted in the UAE but still tied to systems abroad for sign-in, updates or routing. These may slow down even though the data is local.',p:['msapps','saas','databricks','palantir','secsw','openai'],u:['aither','inc42']}]},
+ {k:'licence',n:'A US software maker suspends service',src:[['Lawfare',U.lawfare],['The Register',U.reg],['The Register, on running Azure disconnected',U.disc],['DCD',U.dcd]],
+  what:'Government email, finance systems and cloud platforms run on US software. If a maker were ordered to stop serving a customer, the data would still be in the UAE but the software needed to use it would not. Microsoft briefly did this to an Indian refiner in 2025 after EU sanctions.',
+  holds:'UAE-built models and applications, and software from other countries such as SAP. Systems set up to run disconnected would keep working for a time without updates.',
+  uae:'UAE operators sit between the makers and government data, the work is spread across Microsoft, Oracle and AWS, and ties with the US are close. The gap is home-grown applications.',
+  groups:[
+   {t:'d',why:'Every US software and cloud supplier is exposed to the same kind of order. Any one of them could be the one.',p:['microsoft','msapps','oracle','oraapps','aws','gcloud','palantir','secsw','vmware','saas','databricks','openai','mobile']},
+   {t:'k',why:'UAE-run clouds built on that software. The UAE operator holds the data and keys, but cannot keep the platform current without the maker.',u:['core42','dutech','eent','moro','stargate']},
+   {t:'k',why:'Government and business applications that run on those platforms.',u:['tamm','aither','inc42']}]},
+ {k:'strike',n:'A data centre is hit',src:[['Fortune',U.fortune],['The National',U.awsrestore],['Al-Monitor',U.almon]],
+  what:'Any data centre in the country is exposed, whoever owns it. In March 2026 it was AWS: two sites were hit, banking, payments and delivery apps were disrupted, and one of its three UAE sites had not been restored six months later.',
+  holds:'Services built to run across several sites or operators. Services hosted abroad are untouched, which is the reverse of the cable case. Power, cables and chip supply are unaffected.',
+  uae:'The 5 GW AI campus is being redesigned into protected, spread-out sites, and government work is split across more than one operator.',
+  groups:[
+   {t:'d',why:'Every operator with buildings in the UAE, foreign or local. It was AWS in March 2026. It could be any of them.',p:['aws','microsoft','oracle','alibaba'],u:['khazna','stargate','core42','dutech','eent','moro']},
+   {t:'k',why:'Software and models hosted in those buildings stop with them, unless a second site takes over.',p:['msapps','oraapps','saas','databricks','palantir','secsw','vmware','openai'],u:['tii','mbzuai','inception','tamm','presight','cpx','aither']},
+   {t:'k',why:'Rebuilding means going back through the whole supply chain: new chips need US approval, and memory and power equipment have long waiting lists.',p:['bis','nvidia','dell','memory','powergear']}]},
+ {k:'minerals',n:'China restricts mineral exports further',src:[['International Energy Agency, on export controls',U.ieactl],['International Energy Agency, 2026 outlook',U.iea26],['CSIS',U.gallium],['The National',U.minfw]],
+  what:'China supplies more than 90% of the world’s gallium and rare earths. In 2025 it placed export controls on rare earths, on products made with them, and on the equipment used to process them.',
+  holds:'Everything already installed keeps running. This would slow down and raise the cost of new chips and equipment. It would not switch anything off.',
+  uae:'A framework with the US on critical minerals, signed in February 2026, and a study into producing gallium in Abu Dhabi.',
+  groups:[
+   {t:'d',why:'The refiners themselves, and the UAE efforts built to reduce reliance on them.',p:['minerals'],u:['ega','minfw']},
+   {t:'k',why:'Chip and memory makers need these metals, so their output would slow.',p:['tsmc','memory','nvidia','amd']},
+   {t:'k',why:'Fibre-optic cables use germanium, and power and cooling equipment uses rare earth magnets.',p:['cables','powergear']},
+   {t:'k',why:'New data centre capacity would arrive later and cost more.',u:['khazna','stargate']}]},
+ {k:'memory',n:'The memory chip shortage deepens',src:[['Fortune',U.hbm],['S&P Global',U.spmem]],
+  what:'AI servers cannot ship without memory chips. SK Hynix has warned that the shortage could last through 2030, so new computing power would arrive late and cost more.',
+  holds:'Everything already installed. This slows growth. It does not switch anything off.',
+  uae:'The UAE buys through large partners with long-term supply arrangements. There is no UAE-specific safeguard on record for memory.',
+  groups:[
+   {t:'d',why:'Three companies make almost all of it, and their output is reserved years ahead.',p:['memory']},
+   {t:'k',why:'AI chips and servers cannot be finished without it, so deliveries slip.',p:['nvidia','amd','dell','cisco']},
+   {t:'k',why:'New computing power arrives late and costs more.',p:['microsoft','oracle','aws','openai'],u:['khazna','stargate','core42','ehc']}]}];
+
+/* ---------- part 1: why nobody is at 100% ---------- */
+const BRK='https://www.brookings.edu/wp-content/uploads/2026/02/20260217_AI_sovereignty_final.pdf';
+const countries=[
+ {k:'us',n:'United States',pct:89,st:{materials:0,apps:2,models:2,cloud:2,power:1,network:2,servers:2,memory:1,making:0,design:2},
+  strong:'Chip design, AI models, cloud and applications. American companies earn more than half of the world’s chip revenue.',ssrc:[['Stimson Center',U.stimson]],
+  gaps:[
+   ['Chip factories','American companies design the leading AI chips, but most are made in Taiwan. Even with TSMC investing $165 billion in Arizona, the most advanced chips will keep coming from Taiwan for the foreseeable future.',[['Stimson Center',U.stimson],['Brookings',BRK]]],
+   ['Chip-making machines','The machines that print the most advanced chips come from one Dutch company, ASML. Each costs about $400 million.',[['The Irish Times',U.irish],['Georgetown CSET',U.cset]]],
+   ['Memory chips','The fast memory that AI chips need comes mainly from South Korea. SK Hynix, one of the largest makers, warned in October 2026 that the shortage could last through 2030.',[['Fortune',U.hbm],['S&P Global',U.spmem]]],
+   ['Raw materials','China supplies more than 90% of the world’s refined gallium and rare earths, the metals used in chips and in the magnets inside data centre equipment. It tightened gallium exports from 2023, and supply to the US has not recovered.',[['International Energy Agency',U.iea26],['CSIS',U.gallium],['Brookings',BRK]]],
+   ['Power','Data centres use about 4.5% of US electricity and could reach about 12% by 2030. In May 2026 North America’s grid watchdog issued a rare top-level warning about the strain.',[['E&E News, on a US national laboratory study',U.lbnl]]]]},
+ {k:'cn',n:'China',pct:91,st:{materials:2,apps:2,models:2,cloud:2,power:2,network:2,servers:2,memory:1,making:1,design:1},
+  strong:'Brookings describes China as a leader in every layer of the stack. Its openly shared AI models are now downloaded more than American ones, and it dominates the processing of critical minerals.',ssrc:[['Brookings',BRK]],
+  gaps:[
+   ['Chip-making machines','A US ban stops ASML from selling its most advanced machines to China, so Chinese factories have to work with older equipment.',[['The Irish Times',U.irish]]],
+   ['Chip factories','Every Chinese AI chip designer depends on one manufacturer, SMIC, and its output covers only a fraction of what the country needs. MERICS expects China to stay short of AI chips in the near future.',[['MERICS',U.merics]]],
+   ['Chip design','Huawei’s Ascend chips are the home-grown standard. Beijing is steering companies towards domestic chips, with energy subsidies, even though they are less energy-efficient than the foreign ones they replace.',[['MERICS',U.merics],['Brookings',BRK]]],
+   ['Memory chips','The fast memory AI chips need is restricted for China. Its own makers are turning to slower memory that they can produce at home.',[['MERICS',U.merics]]]]},
+ {k:'ae',n:'UAE',pct:58,st:Object.fromEntries(layers.map(l=>[l.k,l.lvl])),
+  strong:'Power, data centres and its own Arabic AI models. Barakah supplies about a quarter of the country’s electricity, Khazna runs about 250 MW of data centres, and Falcon and Jais lead open Arabic AI.',ssrc:[['Khaleej Times',U.ktbarakah],['Zawya',U.zawya],['TII',U.tii]],
+  gaps:[
+   ['Chips, memory and servers','All imported. Advanced AI chips arrive under a US approval that expires on 6 April 2027 unless renewed.',[['US Federal Register',U.fr],['Morgan Lewis',U.ml7]]],
+   ['Cloud software and applications','UAE companies run the government clouds, but the software underneath is American. Most everyday applications are foreign too.',[['DCD',U.dcd],['Brookings',BRK]]],
+   ['The most capable AI models','UAE models lead in Arabic. For the hardest general tasks the country relies on US models such as OpenAI’s.',[['OpenAI',U.openai],['Gulf News',U.jais3]]],
+   ['Raw materials','Like almost every country, the UAE relies on metals refined in China, which reach it inside imported chips and equipment.',[['International Energy Agency',U.iea26]]]],
+  more:true}
+];
+(function(){
+  const bars=document.getElementById('cbars'), map=document.getElementById('cmap'), side=document.getElementById('cside');
+  let cur='us';
+  function draw(){
+    const c=countries.find(x=>x.k===cur);
+    bars.innerHTML=countries.map(x=>`<button class="cbar ${x.k===cur?'on':''}" data-c="${x.k}"><b>${x.n}</b><div class="track"><i style="width:${x.pct}%"></i></div><span class="mono">${x.pct}%</span></button>`).join('')
+      +`<div class="cbar none"><b>Full sovereignty</b><div class="track"></div><span class="mono">100%</span></div>`;
+    map.innerHTML=`<div class="r hd"><span class="lbl">Layer</span>${countries.map(x=>`<button class="${x.k===cur?'on':''}" data-c="${x.k}">${x.n}</button>`).join('')}</div>`
+      +layers.slice().reverse().map(l=>`<div class="r"><span>${l.n}</span>${countries.map(x=>`<button class="c ${x.k===cur?'on':''}" data-c="${x.k}" title="${x.n}: ${['mostly from abroad','shared with others','mostly made at home'][x.st[l.k]]}"><i class="dot s${x.st[l.k]}"></i></button>`).join('')}</div>`).join('');
+    side.innerHTML=`<div class="hdr"><div><div class="lbl">Selected</div><h3>${c.n}</h3></div><div class="big">${c.pct}%</div></div>
+      <h4>Strong in</h4><p>${c.strong} <span class="src">${links(c.ssrc)}</span></p>
+      <h4>Still relies on others for</h4>${c.gaps.map(g=>`<div class="gap"><b>${g[0]}</b><p>${g[1]}</p><p class="src">${links(g[2])}</p></div>`).join('')}
+      ${c.more?'<button class="go" data-v="stack" style="margin-top:6px">See the UAE layer by layer</button>':''}`;
+    side.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));
+  }
+  document.getElementById('hard').addEventListener('click',ev=>{const b=ev.target.closest('[data-c]'); if(!b) return; cur=b.dataset.c; draw();});
+  draw();
+})();
+
+/* ---------- part 2: explorer ---------- */
+function provHTML(p){return `<div class="hdr"><div><h3>${p.name}</h3><div class="sub">${p.country}</div></div><span class="tag ${p.risk}">${p.risk} risk</span></div>
+  <div class="chips"><span class="chip">${lname(p.st)}</span></div>
+  <h4>What it provides</h4><p>${p.gives}</p>
+  <h4>How exposed is the UAE?</h4><div class="dims">
+    <div>${lv(p.c)}<b>Few suppliers</b> <span>· ${lvWord(p.c)}</span></div>
+    <div>${lv(p.s)}<b>Hard to switch</b> <span>· ${lvWord(p.s)}</span></div>
+    <div>${lv(p.p)}<b>Needs another government’s permission</b> <span>· ${lvWord(p.p)}</span></div></div>
+  <h4>The risk</h4><p>${p.riskTxt}</p>
+  <h4>What the UAE is doing about it</h4><p>${p.doing}</p>
+  <h4>Sources</h4><p class="src">${links(p.src)}</p>`;}
+(function(){
+  const grp=c=>{c=c.split(', ')[0]; if(c==='United States')return 'US'; if(c==='China')return 'China'; if(['Germany','France','Netherlands','Sweden'].includes(c))return 'Europe'; if(['South Korea','Taiwan','Japan'].includes(c))return 'Asia'; return 'Other';};
+  const widths=['27%','40%','56%'];
+  const $=id=>document.getElementById(id);
+  const map=$('xmap'), side=$('xside'), across=$('xacross'), legend=$('xlegend'), scn=$('scn'), root=$('v-stack'), lens=$('lens'), tryWrap=$('xtry'), explain=$('xexplain');
+  const lensNote={lever:'Colours show how the UAE holds each piece it has built: on its own, through a joint venture, an investment, or an agreement.', risk:'Colours show how exposed the UAE is on each foreign supplier, from low to high.', country:'Colours show where each foreign supplier is based.'};
+  const shortScn={export:'US chips cut off', taiwan:'Taiwan disrupted', cables:'Undersea cables cut', licence:'Software suspended'};
+  function setExplain(){const l=lens.querySelector('.on').dataset.l; explain.textContent=cur?'':lensNote[l]||'';}
+  const mobile=()=>window.matchMedia('(max-width:900px)').matches;
+  const pill=p=>`<button class="pill f ${p.risk} g-${grp(p.country)}" data-p="${p.id}" title="${p.name}">${short[p.id]||p.name}</button>`;
+  const upill=e=>`<button class="pill u ${e.lev}" data-u="${e.id}" title="${LEV[e.lev].n}: ${e.n}">${pillName[e.id]||e.n}</button>`;
+  const U_=id=>uae.find(e=>e.id===id), P_=id=>providers.find(p=>p.id===id);
+  map.innerHTML=layers.slice().reverse().map(s=>{
+    const us=uae.filter(e=>e.st===s.k).map(upill).join('')||'<span class="pill none">Nothing yet</span>';
+    return `<div class="xrow lv${s.lvl}" data-s="${s.k}"><button class="xname" data-s="${s.k}"><b>${s.n}</b><span class="st st${s.lvl}">${stWord[s.lvl]}</span></button>
+      <div class="xbody" style="--u:${widths[s.lvl]}"><div class="xu">${us}</div><div class="xf">${providers.filter(p=>p.st===s.k).sort((a,b)=>riskRank[a.risk]-riskRank[b.risk]).map(pill).join('')}</div></div></div>`;}).join('');
+  across.innerHTML='<span class="lbl">Across every layer</span>'+uae.filter(e=>e.st==='policy').map(upill).join('')+providers.filter(p=>!layers.find(s=>s.k===p.st)).map(pill).join('');
+  const cnt=k=>uae.filter(e=>e.lev===k).length;
+  const legends={
+    lever:Object.keys(LEV).map(k=>`<span><b class="kp ${k}"></b>${LEV[k].n}</span>`).join(''),
+    risk:'<span><i style="background:var(--crit)"></i>High risk</span><span><i style="background:var(--high)"></i>Medium</span><span><i style="background:var(--good)"></i>Low</span>',
+    country:'<span><i style="background:#1C3F6E"></i>United States</span><span><i style="background:#B5392B"></i>China</span><span><i style="background:#2E8765"></i>Europe</span><span><i style="background:#9A7B43"></i>East Asia</span><span><i style="background:#8F8A80"></i>Several countries</span>'};
+  const stressLegend='<span><i style="background:var(--crit)"></i>Directly affected</span><span><i style="background:var(--high)"></i>Knock-on effect</span><span><i style="background:var(--line-2)"></i>Not affected</span>';
+  let cur=null, lev=null;
+  const closeBtn='<button class="xclose" data-close>Close</button>';
+  function put(html,open){side.innerHTML=closeBtn+html; side.scrollTop=0; side.classList.toggle('open',!!open&&mobile());}
+  function clearSel(){root.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel'));}
+  function setLev(k){lev=k; [map,across].forEach(el=>{el.classList.toggle('dim',!!k); el.querySelectorAll('.pill').forEach(p=>p.classList.toggle('keep',!!k&&p.classList.contains('u')&&p.classList.contains(k)));});}
+  function home(){ setLev(null);
+    const n=providers.length, us=providers.filter(p=>grp(p.country)==='US').length;
+    put(`<div class="lbl">Start here</div><h3 style="margin-top:6px">The shape tells the story</h3>
+     <p style="margin-top:8px">The UAE is strongest in the middle of the stack: power, data centres and AI models. It is thinner at the top, where most applications are foreign, and at the bottom, where every chip is imported. Of the ${n} foreign suppliers shown, ${us} are American.</p>
+     <h4>Four levers the UAE uses to close the gap</h4><div class="levers">${Object.keys(LEV).map(k=>`<button class="lever" data-lev="${k}"><b class="kp ${k}"></b><span><b>${LEV[k].n}</b><small>${LEV[k].one}</small></span><span class="mono">${cnt(k)}</span></button>`).join('')}</div>
+     <h4>Also try</h4><ul>
+      <li>Select a <b>layer</b> or a <b>name</b> for the detail and sources.</li>
+      <li>Pick a <b>What if</b> event to see what it would touch, and what keeps working.</li></ul>`,false);}
+  const back=()=>`<button class="back" data-home>${cur?'Back to the event':lev?'Back to this lever':'Back to the overview'}</button>`;
+  function showLev(k){clearSel(); setLev(k); const l=LEV[k];
+    put(`<button class="back" data-reset>Back to the overview</button><div class="lbl">Lever</div><h3 style="margin-top:6px">${l.n}</h3><p class="sub">${l.one}</p>
+     <h4>What it buys</h4><p>${l.buys}</p><h4>What it does not</h4><p>${l.not}</p>
+     <h4>Where the UAE uses it · ${cnt(k)}</h4>${uae.filter(e=>e.lev===k).map(e=>`<button class="plink" data-u="${e.id}"><span>${e.n}</span><small>${lname(e.st)}</small></button>`).join('')}`,true);}
+  function showP(id,el){clearSel(); if(el)el.classList.add('sel'); put(back()+provHTML(P_(id)),true);}
+  function showU(id){clearSel(); const el=root.querySelector(`.pill[data-u="${id}"]`); if(el)el.classList.add('sel'); const e=U_(id);
+    put(back()+`<div class="lbl">UAE · ${lname(e.st)}</div><h3 style="margin-top:6px">${e.n}</h3>
+     <button class="lever" data-lev="${e.lev}" style="margin-top:10px; width:100%"><b class="kp ${e.lev}"></b><span><b>${LEV[e.lev].n}</b><small>${LEV[e.lev].one}</small></span><span></span></button>
+     <h4>What it is</h4><p>${e.what}</p><h4>Does it replace the foreign supply?</h4><p>${e.limit}</p><h4>Sources</h4><p class="src">${links(e.src)}</p>`,true);}
+  function showS(k){clearSel(); const s=layers.find(x=>x.k===k), i=layers.indexOf(s); map.querySelector(`.xrow[data-s="${k}"]`).classList.add('sel');
+    const ps=providers.filter(p=>p.st===k).sort((a,b)=>riskRank[a.risk]-riskRank[b.risk]), us=uae.filter(e=>e.st===k);
+    put(back()+`<div class="hdr"><div><div class="lbl">Layer</div><h3>${s.n}</h3></div><span class="tag ${['High','Medium','Low'][s.lvl]}">${stWord[s.lvl]}</span></div>
+     <p style="margin-top:8px">${s.what}</p>
+     <h4>Where the UAE stands</h4><p>${s.uae}${s.src?` <span class="src">${links(s.src)}</span>`:''}</p>
+     <h4>Rests on</h4><p>${i?layers.slice(0,i).map(x=>x.n).join(', ')+'.':'Nothing below it. This is the foundation of the stack.'}</p>
+     <h4>What the UAE has done here</h4>${us.length?us.map(e=>`<button class="plink" data-u="${e.id}"><span>${e.n}</span><small>${LEV[e.lev].n}</small></button>`).join(''):'<p>Nothing yet at this layer.</p>'}
+     <h4>Who it depends on abroad</h4>${ps.map(p=>`<button class="plink" data-p="${p.id}"><span>${p.name}</span><span class="tag ${p.risk}">${p.risk}</span></button>`).join('')}`,true);}
+  function showScn(open){const s=scenarios.find(x=>x.k===cur); clearSel();
+    const g_=g=>`<div class="sg ${g.t}"><p>${g.why}</p><div class="sgp">${(g.p||[]).map(id=>`<button class="pill" data-p="${id}">${short[id]||P_(id).name}</button>`).join('')}${(g.u||[]).map(id=>`<button class="pill u ${U_(id).lev}" data-u="${id}">${pillName[id]||U_(id).n}</button>`).join('')}</div></div>`;
+    const c=t=>s.groups.filter(g=>g.t===t).reduce((a,g)=>a+(g.p||[]).length+(g.u||[]).length,0);
+    put(`<div class="lbl" style="color:var(--crit)">What if</div><h3 style="margin-top:6px">${s.n}</h3>
+     <p style="margin-top:8px">${s.what}</p>
+     <h4><span class="dotk"></span>Directly affected · ${c('d')}</h4>${s.groups.filter(g=>g.t==='d').map(g_).join('')}
+     <h4><span class="dotk k"></span>Knock-on effects · ${c('k')}</h4>${s.groups.filter(g=>g.t==='k').map(g_).join('')}
+     <h4>What keeps working</h4><p>${s.holds}</p><h4>What the UAE has in place</h4><p>${s.uae}</p><h4>Sources</h4><p class="src">${links(s.src)}</p>
+     <p class="note">This shows what would be exposed. It is not a forecast.</p><button class="back" data-clear style="margin-top:10px">Clear this event</button>`,open);}
+  function setScn(k){cur=k||null; scn.value=cur||''; scn.classList.toggle('on',!!cur); setLev(null);
+    const s=scenarios.find(x=>x.k===cur), state={}, rows={};
+    [map,across].forEach(el=>el.classList.toggle('stress',!!cur));
+    if(cur) s.groups.forEach(g=>{(g.p||[]).forEach(id=>{if(state['p'+id]!=='d')state['p'+id]=g.t; const st=P_(id).st; if(rows[st]!=='d')rows[st]=g.t;}); (g.u||[]).forEach(id=>{if(state['u'+id]!=='d')state['u'+id]=g.t; const st=U_(id).st; if(rows[st]!=='d')rows[st]=g.t;});});
+    root.querySelectorAll('.xmap .pill, .xacross .pill').forEach(p=>{const v=p.dataset.p?state['p'+p.dataset.p]:state['u'+p.dataset.u]; p.classList.toggle('hit',v==='d'); p.classList.toggle('knock',v==='k');});
+    map.querySelectorAll('.xrow').forEach(r=>{r.classList.toggle('hitrow',rows[r.dataset.s]==='d'); r.classList.toggle('knockrow',rows[r.dataset.s]==='k');});
+    legend.innerHTML=cur?stressLegend:legends[lens.querySelector('.on').dataset.l];
+    tryWrap.querySelectorAll('[data-scn]').forEach(b=>b.classList.toggle('on',b.dataset.scn===cur)); setExplain();
+    if(cur) showScn(true); else {clearSel(); home();}}
+  root.addEventListener('click',ev=>{
+    const t=ev.target.closest('button'); if(!t||!t.closest('#explorer')) return;
+    if(t.dataset.p) showP(t.dataset.p, t.classList.contains('pill')&&t.closest('.xmap,.xacross')?t:null);
+    else if(t.dataset.u) showU(t.dataset.u);
+    else if(t.dataset.lev){ if(cur) setScn(null); showLev(t.dataset.lev); }
+    else if(t.dataset.s) showS(t.dataset.s);
+    else if('home' in t.dataset){ if(cur) showScn(true); else if(lev) showLev(lev); else {clearSel(); home();} }
+    else if('reset' in t.dataset){clearSel(); home();}
+    else if('clear' in t.dataset) setScn(null);
+    else if('close' in t.dataset){side.classList.remove('open'); clearSel();}
+  });
+  lens.addEventListener('click',ev=>{const b=ev.target.closest('button'); if(!b||!b.dataset.l) return; [...lens.children].forEach(x=>x.classList.toggle('on',x===b));
+    map.className=map.className.replace(/lens-\w+/,'lens-'+b.dataset.l); across.className=across.className.replace(/ ?lens-\w+/,'')+' lens-'+b.dataset.l; if(!cur) legend.innerHTML=legends[b.dataset.l]; setExplain();});
+  scn.innerHTML='<option value="">Pick an event…</option>'+scenarios.map(s=>`<option value="${s.k}">${s.n}</option>`).join('');
+  scn.addEventListener('change',()=>setScn(scn.value));
+  tryWrap.innerHTML='<span class="lbl">Stress-test it</span>'+Object.keys(shortScn).map(k=>`<button class="trychip" data-scn="${k}">${shortScn[k]}</button>`).join('')+'<span class="trymore">or choose from the list above</span>';
+  tryWrap.addEventListener('click',ev=>{const b=ev.target.closest('[data-scn]'); if(!b) return; setScn(cur===b.dataset.scn?null:b.dataset.scn);});
+  legend.innerHTML=legends.lever; across.classList.add('lens-lever'); setExplain(); home();
+})();
+
+/* ---------- part 3: build your own ---------- */
+(function(){
+  const Q=[
+   {k:'data',q:'What will it handle?',o:[['public','Public information','Nothing sensitive'],['business','Customer or business data','Personal or commercial records'],['gov','Government or critical services','Records that must stay under UAE law']]},
+   {k:'cap',q:'How capable must the AI be?',o:[['best','The best in the world','For the hardest questions, whatever it takes'],['strong','Strong is enough','Good answers at sensible cost'],['arabic','Arabic and local context first','It must understand the region']]},
+   {k:'compute',q:'How much computing power?',o:[['light','Everyday use','Questions and documents'],['heavy','Heavy, constant use','Thousands of users at once'],['hardest','The fastest available','Training AI or hard science']]},
+   {k:'team',q:'What technical team do you have?',o:[['none','No technical team','We would lean on the supplier for everything'],['small','A small team','A few people, with outside help'],['skilled','A strong engineering team','We can run and fix systems ourselves']]},
+   {k:'cont',q:'What if a supplier pulls out?',o:[['ok','A pause is acceptable','We could wait or switch over time'],['must','It must keep running','An outage is not an option']]}];
+  const personas=[['A ministry handling citizen records',{data:'gov',cap:'strong',compute:'heavy',team:'small',cont:'must'}],['A bank launching a customer assistant',{data:'business',cap:'best',compute:'heavy',team:'none',cont:'ok'}],['A research lab on hard science',{data:'public',cap:'best',compute:'hardest',team:'skilled',cont:'ok'}],['A startup building an Arabic app',{data:'business',cap:'arabic',compute:'light',team:'small',cont:'ok'}]];
+  /* points per choice on the four questions: own, where it runs, who can fix it, can you switch */
+  const P={host:{abroad:[0,0,0,1],region:[0,2,0,1],operator:[1,3,1,1],owned:[2,3,2,2]},model:{api:[0,0,0,1],apilocal:[0,1,0,1],open:[1,1,1,2],uae:[2,1,2,2]},app:{foreign:[0,0,0,0],jv:[1,0,1,1],uae:[2,0,2,2]},chips:{one:[0,0,0,0],multi:[0,0,0,1]}};
+  const MAX=[8,4,8,8], T=[['Who owns it?','Owned or controlled at home'],['Where does it run?','In the UAE, under UAE law'],['Who can fix it?','Local people can run and repair it'],['Can you switch?','No single supplier can turn it off']];
+  const SL=[
+   {k:'app',n:'Looked after by',what:'Who installs, updates and fixes it',o:{foreign:['The foreign maker','You depend on the maker for every update and fix.'],jv:['A UAE partner company','Such as Core42, Inception42 or Aither, working with the foreign maker.'],uae:['Your own team','You depend on keeping scarce specialists.']}},
+   {k:'model',n:'AI model',what:'The “brain” that answers',o:{api:['A top foreign model, used over the internet','Depends on OpenAI, Anthropic or Google, and on the undersea cables.'],apilocal:['A top foreign model, served from UAE data centres','Depends on the maker, such as OpenAI through its UAE partners.'],open:['An openly shared foreign model, with your own copy','Such as Mistral’s open models. Nobody can take your copy away.'],uae:['A UAE-built model','Falcon, Jais or K2 Think. No foreign model maker involved.']}},
+   {k:'host',n:'Runs in',what:'Where the computers are, and who runs them',o:{abroad:['A data centre in another country','Depends on the foreign provider, its home country’s law and the undersea cables.'],region:['A foreign company’s data centre in the UAE','Such as Microsoft, AWS or Oracle. The data stays here. The operator is foreign.'],operator:['A UAE-run government-grade cloud','Such as Core42, du Tech or e& enterprise, on foreign cloud software.'],owned:['A UAE-owned and UAE-run data centre','Such as Khazna’s. The building and operator are local.']}},
+   {k:'chips',n:'Chips',what:'The processors doing the work',o:{one:['The fastest chips, from one supplier','Depends on Nvidia and on US export approval.'],multi:['Chips from more than one supplier','Such as Nvidia and AMD. Still made in Taiwan, still under US export approval.']}}];
+  let st=Object.assign({},personas[0][1]), ov={}, synced=[];
+  const BACK={app:{foreign:['team','none'],jv:['team','small'],uae:['team','skilled']},model:{api:['cap','best'],apilocal:['cap','best'],open:['cap','strong'],uae:['cap','arabic']},host:{abroad:['data','public'],region:['data','business'],operator:['data','gov']}};
+  /* a layer changed by hand: keep the whole stack as it now stands, and move the matching answer on the left */
+  function fromStack(k,v){ const cur=Object.assign({},derive(st),ov); cur[k]=v; const before=Object.assign({},st);
+    if(BACK[k]&&BACK[k][v]) st[BACK[k][v][0]]=BACK[k][v][1];
+    if(k==='host'&&v==='owned'&&st.data==='public') st.data='business';
+    if(k==='chips') st.compute=v==='one'?'hardest':(st.compute==='hardest'?'heavy':st.compute);
+    synced=Object.keys(st).filter(q=>st[q]!==before[q]);
+    const rec=derive(st); ov={}; Object.keys(cur).forEach(x=>{if(cur[x]!==rec[x]) ov[x]=cur[x];}); }
+  const form=document.getElementById('bform'), out=document.getElementById('bout');
+  function derive(s){
+    const d={};
+    d.model=s.cap==='arabic'?'uae':s.cap==='best'?(s.data==='gov'?'apilocal':'api'):(s.team==='none'?(s.data==='gov'?'apilocal':'api'):'open');
+    d.host=s.data==='gov'?'operator':s.data==='business'?'region':(d.model==='api'?'abroad':'region');
+    if(s.team==='skilled'&&s.cont==='must'&&s.data!=='public'&&d.model!=='api'&&d.model!=='apilocal') d.host='owned';
+    if(s.cont==='must'&&d.host==='abroad') d.host='region';
+    d.app=s.team==='none'?'foreign':s.team==='small'?'jv':'uae';
+    d.chips=s.compute==='hardest'?'one':'multi';
+    return d;
+  }
+  function notes(s,d){
+    const gain=[], give=[], clash=[];
+    if(d.model==='api'||d.model==='apilocal'){gain.push('The most capable AI available today.'); give.push('The maker decides when the model changes, and records of how you use it flow back to the maker.');}
+    if(d.model==='open'){gain.push('A strong model you hold a copy of. Nobody can withdraw it.'); give.push('It is a step behind the very best, and someone must keep it up to date.');}
+    if(d.model==='uae'){gain.push('A model built in the UAE that leads in Arabic.'); give.push('On the hardest general problems it is behind the largest US models.');}
+    if(d.model==='apilocal') gain.push('Answers are worked out inside the UAE.');
+    if(d.app==='foreign'){gain.push('No specialist staff needed. It works from day one.'); give.push('The supplier installs every update on its own schedule, and the know-how stays with it.');}
+    if(d.app==='jv'){gain.push('A UAE partner stands between you and the foreign maker.'); give.push('The underlying product is still someone else’s.');}
+    if(d.app==='uae'){gain.push('You can inspect, fix and change it yourselves.'); give.push('Skilled people are scarce and costly to keep.');}
+    if(d.chips==='one'){gain.push('The fastest computing on the market.'); give.push('It comes from one company, and every shipment needs US approval.');}
+    else gain.push('Room to mix chip suppliers, such as Nvidia and AMD.');
+    if(d.host==='abroad') give.push('The data leaves the country, and a cable cut can interrupt the service.');
+    if(d.host==='region'){gain.push('The data stays in the UAE.'); give.push('The operator is foreign and answers to its home country’s law.');}
+    if(d.host==='operator') gain.push('A UAE operator holds the data and the keys, under UAE law.');
+    if(d.host==='owned') gain.push('The building, the operator and the keys are all in UAE hands.');
+    if(s.data==='gov'&&(d.host==='abroad'||d.host==='region')) clash.push('You said this handles government data. National rules from October 2026 require the most sensitive data to stay under UAE control, which a foreign-run data centre does not give you.');
+    if(s.data==='business'&&d.host==='abroad') clash.push('You said this handles customer data. Hosting it abroad puts those records under another country’s law.');
+    if(s.cont==='must'&&(d.model==='api'||d.model==='apilocal')) clash.push('You said it must keep running, but a model used as a service can be changed or withdrawn by its maker. An openly shared or UAE-built model is the safer choice if you can accept less capability.');
+    if(s.cont==='must'&&d.app==='foreign') clash.push('It must keep running, yet nobody local can run it. If the supplier steps back, there is no one to take over. A UAE partner closes part of this gap.');
+    if(s.team==='none'&&d.app==='uae') clash.push('You said you have no technical team, but this stack needs your own people to run it.');
+    if(s.cap==='best'&&(d.model==='open'||d.model==='uae')) clash.push('You asked for the best model in the world. This choice gives you more control, with less capability on the hardest tasks.');
+    if(s.compute==='hardest'&&d.chips==='multi') clash.push('You asked for the fastest computing. Mixing suppliers gives you more choice but not always the fastest chips.');
+    if(s.data==='gov'&&s.cap==='best'&&d.model==='apilocal'&&!clash.length) clash.push('The best model is foreign, and the data is government data. Serving it from UAE data centres through a UAE operator keeps the data here, but the model itself stays outside UAE control.');
+    return {gain,give,clash};
+  }
+  function costRead(s,d){
+    let c=0; const up=[], dn=[];
+    if(s.cap==='best'){c+=2; up.push('a frontier model');} else if(s.cap==='strong'){dn.push('a model short of the frontier');}
+    if(s.compute==='hardest'){c+=2; up.push('the heaviest compute');} else if(s.compute==='heavy'){c+=1;} else if(s.compute==='light'){dn.push('a light workload');}
+    if(d.chips==='one'){c+=1; up.push('the fastest chips');}
+    if(d.host==='owned'){c+=2; up.push('a UAE-owned data centre');} else if(d.host==='operator'){c+=1;} else {dn.push('shared or foreign hosting');}
+    if(d.app==='uae'){c+=2; up.push('your own engineering team');} else if(d.app==='jv'){c+=1;} else {dn.push('a supplier that runs it for you');}
+    if(d.model==='apilocal'){c+=1; up.push('a top model served from UAE data centres');}
+    const label=c>=6?'Tends to cost more':c<=2?'Tends to cost less':'Around the middle';
+    let why;
+    if(c>=6) why='Driven up by '+(up.slice(0,2).join(' and ')||'the high-control choices')+'.';
+    else if(c<=2) why='Kept low by '+(dn.slice(0,2).join(' and ')||'the convenient choices')+'.';
+    else why='Balanced: '+(up[0]||'some premium choices')+' set against '+(dn[0]||'some economical ones')+'.';
+    return {label,why,tier:c>=6?3:c<=2?1:2};
+  }
+  function draw(){
+    form.innerHTML=`<p class="synchint">Step 1 is your situation. Step 2 is the stack it points to, which you can change. Edit either side and the other updates to match.</p><div class="presets"><span class="lbl">Start as</span>${personas.map((p,i)=>`<button data-pre="${i}">${p[0]}</button>`).join('')}</div>`+
+      Q.map(q=>`<fieldset class="${synced.includes(q.k)?'sync':''}"><legend>${q.q}${synced.includes(q.k)?'<em>Updated to match your stack</em>':''}</legend><div class="opts">${q.o.map(o=>`<button class="opt ${st[q.k]===o[0]?'on':''}" data-q="${q.k}" data-o="${o[0]}" aria-pressed="${st[q.k]===o[0]}">${o[1]}<small>${o[2]}</small></button>`).join('')}</div></fieldset>`).join('');
+    const rec=derive(st), d=Object.assign({},rec,ov), edited=Object.keys(ov).filter(k=>ov[k]!==rec[k]);
+    const sc=[0,0,0,0]; Object.keys(d).forEach(k=>P[k][d[k]].forEach((v,i)=>sc[i]+=v));
+    const pct=sc.map((v,i)=>Math.round(v/MAX[i]*100)), avg=Math.round(pct.reduce((a,b)=>a+b,0)/4);
+    const verdict=avg<25?'Convenient, and dependent':avg<50?'Hosted here, controlled elsewhere':avg<75?'Partly sovereign':'Largely sovereign';
+    const nt=notes(st,d), cost=costRead(st,d);
+    out.innerHTML=`<div class="btop"><div class="big">${avg}%</div><div><div class="lbl">How sovereign this stack is</div><div class="verdict">${verdict}</div></div>${edited.length?'<button class="reset" data-reset>Reset to what my answers suggest</button>':'<span></span>'}</div>
+      <div class="costline"><span class="lbl">Likely cost</span><span class="costtier t${cost.tier}" title="${cost.label}" aria-hidden="true"><i>$</i><i>$</i><i>$</i></span><b>${cost.label}</b><span class="costwhy">${cost.why} <span class="costnote">Relative to the other choices, not a price.</span></span></div>
+      <span class="stepno" style="margin-top:12px">STEP 2 · YOUR STACK. ✓ MARKS WHAT YOUR ANSWERS SUGGEST.</span>
+      <div class="ystack">${SL.map(l=>`<div class="yl ${edited.includes(l.k)?'ed':''}"><span><b>${l.n}</b>${l.what}</span><select data-l="${l.k}" aria-label="${l.n}">${Object.keys(l.o).map(o=>`<option value="${o}" ${d[l.k]===o?'selected':''}>${rec[l.k]===o?'✓ ':''}${l.o[o][0]}</option>`).join('')}</select><span class="dep">${l.o[d[l.k]][1]}</span></div>`).join('')}</div>
+      <h4>The four questions</h4>${T.map((t,i)=>`<div class="tbar"><span><b>${t[0]}</b><small>${t[1]}</small></span><div class="track"><i style="width:${pct[i]}%"></i></div><span class="mono">${pct[i]}%</span></div>`).join('')}
+      ${nt.clash.map(c=>`<div class="clash"><b>A trade-off to notice.</b> ${c}</div>`).join('')}
+      <div class="gl"><div class="gain"><h4>What you gain</h4><ul>${nt.gain.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="give"><h4>What you give up</h4><ul>${nt.give.map(x=>`<li>${x}</li>`).join('')||'<li>Little, beyond the foreign-made chips every option shares.</li>'}</ul></div></div>
+      <p class="note">A simple points system for each choice, meant to show the trade-offs. It does not measure any real product. Nothing reaches 100% because every option runs on foreign-made chips.</p>`;
+  }
+  form.addEventListener('click',ev=>{const b=ev.target.closest('button'); if(!b) return;
+    if(b.dataset.pre){st=Object.assign({},personas[+b.dataset.pre][1]); ov={};} else if(b.dataset.q){st[b.dataset.q]=b.dataset.o; ov={};} else return; synced=[]; draw();});
+  out.addEventListener('change',ev=>{const s=ev.target.closest('select'); if(!s) return; fromStack(s.dataset.l,s.value); draw();});
+  out.addEventListener('click',ev=>{if(ev.target.closest('[data-reset]')){ov={}; synced=[]; draw();}});
+  draw();
+})();
+
+/* ---------- updates and sources ---------- */
+const NOW=new Date(), DAY=864e5;
+const fmtD=s=>new Date(s+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+/* date-aware: an upcoming item counts down to its date, and flags itself once the date has passed without a confirmed follow-up */
+const nstate=n=>{ if(n[1]!=='Upcoming') return {k:n[1],cd:''};
+  const due=n[5]?new Date(n[5]+'T00:00:00'):new Date('1 '+n[0]); const end=n[5]?due:new Date(due.getFullYear(),due.getMonth()+1,0);
+  const d=Math.ceil((due-NOW)/DAY);
+  if(NOW>end) return {k:'Due',cd:'Date has passed. Awaiting a confirmed outcome.'};
+  return {k:'Upcoming',cd:n[5]?(d>0?`${fmtD(n[5])} · in ${d} day${d===1?'':'s'}`:'Due today'):''}; };
+const nrow=n=>{const s=nstate(n); return `<div class="r"><span class="d">${n[0]}</span><span class="k ${n[1]==='Upcoming'?'up':''}">${s.k} · ${n[2]}</span><span class="t">${n[3]}${s.cd?`<span class="cd">${s.cd}</span>`:''}</span><span class="src">${L(n[4][0],n[4][1])}</span></div>`;};
+document.getElementById('allNews').innerHTML=news.map(nrow).join('');
+(function(){
+  const age=Math.floor((NOW-new Date(META.checked+'T00:00:00'))/DAY);
+  document.querySelectorAll('[data-upd]').forEach(e=>e.textContent=`Last updated ${fmtD(META.updated)}`);
+  if(age>META.staleAfterDays){const b=document.getElementById('stale'); b.hidden=false; b.textContent=`Sources were last checked on ${fmtD(META.checked)}, ${age} days ago. Newer developments may not be shown yet.`;}
+  const sb=(v,u)=>`<div class="sc"><div class="track"><i style="width:${v}%;${u?'':'background:var(--faint)'}"></i></div><span class="mono">${v}%</span></div>`;
+  document.getElementById('score').innerHTML=`<thead><tr><th>Area</th><th>UAE</th><th>United States</th><th>China</th><th>Why the UAE is not higher</th></tr></thead><tbody>`
+    +SCORE.map(r=>{const b=blocks.find(x=>x.k===r[0]); return `<tr><td><b>${r[1]}</b></td><td>${sb(b.pct,1)}</td><td>${sb(r[2])}</td><td>${sb(r[3])}</td><td>${b.dep}<span>${links(b.src)}</span></td></tr>`;}).join('')
+    +`<tr><td><b>Overall</b></td><td>${sb(58,1)}</td><td>${sb(89)}</td><td>${sb(91)}</td><td></td></tr></tbody>`;
+  document.getElementById('tiers').innerHTML=tiers.map(t=>`<div class="panel"><div class="lbl">${t[0]}</div><h3>${t[1]}</h3><ul>${t[2].map(x=>`<li>${L(x[0],x[1])}</li>`).join('')}</ul></div>`).join('');
+  document.getElementById('refs').innerHTML=refs.map(r=>`<li>${L(r[0],r[1])}</li>`).join('');
+})();
+
+/* ---------- navigation ---------- */
+const names=['stack','build','why','sources'], tools=['stack','build'];
+function show(v,scroll){ if(!names.includes(v)) v='stack';
+  const home=tools.includes(v);
+  document.getElementById('v-home').classList.toggle('on',home);
+  document.getElementById('v-why').classList.toggle('on',v==='why');
+  document.getElementById('v-sources').classList.toggle('on',v==='sources');
+  if(home){ tools.forEach(t=>document.getElementById('v-'+t).classList.toggle('on',t===v)); document.querySelectorAll('#ttabs button').forEach(b=>{b.classList.toggle('on',b.dataset.v===v); b.setAttribute('aria-selected',b.dataset.v===v);}); }
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  if(scroll) window.scrollTo(0,0); }
+function go(v){show(v,true); try{history.replaceState(null,'','#'+v);}catch(e){}}
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',ev=>{ev.preventDefault(); go(b.dataset.v);}));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1),true));
+show(location.hash.slice(1),false);
+
+</script>
+</body>
+</html>
