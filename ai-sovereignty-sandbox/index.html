@@ -210,6 +210,7 @@ table.grid .mk{text-align:center;}
 .presets{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:12px;}
 .presets button{font-size:12px; padding:4px 10px; border:1px solid var(--line-2); border-radius:14px; background:none; color:var(--accent);}
 .presets button:hover{background:var(--panel);}
+.presets button.on{border-color:var(--accent); background:var(--accent-soft); color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); font-weight:600;}
 .bform fieldset{border:0; padding:0; margin:0 0 10px;}
 .bform legend{font-family:var(--display); font-size:16px; font-weight:600; margin-bottom:4px; padding:0;}
 .opts{display:grid; grid-template-columns:repeat(3,1fr); gap:5px;}
@@ -362,6 +363,7 @@ main.wrap{padding-bottom:88px;}
 
   <div class="tp" id="v-build">
     <p class="tdeck">Nobody sets out to pick a data centre. They want the best answers, fast results, or a system that needs no specialist team. Describe your situation, see the stack it points to, then change any layer to see what it costs or gains.</p>
+    <p class="synchint">Step 1 is your situation. Step 2 is the stack it points to, which you can change. Edit either side and the other updates to match.</p>
   <div class="bgrid" id="builder">
     <div><span class="stepno">STEP 1 · YOUR SITUATION</span><div class="bform" id="bform"></div></div>
     <div class="bout panel" id="bout" aria-live="polite"></div>
@@ -747,7 +749,7 @@ const providers=[
   riskTxt:'They add choice beyond American suppliers. But in October 2026 the US ordered its federal agencies to stop using DeepSeek, citing the risk of data reaching China, so their use in sensitive work is a delicate question for a close US partner.',
   doing:'Offering them through a UAE operator keeps the choice in UAE hands. Core42’s model list marks the DeepSeek and Qwen models’ location as “UAE”, though it does not explain what that label covers.',src:[['Core42',U.cmodels],['StatCounter',U.statai],['Khaleej Times',U.dsban]]}
 ];
-const META={updated:'2026-11-29',checked:'2026-11-29',staleAfterDays:45,log:[
+const META={updated:'2026-11-29',checked:'2026-11-30',staleAfterDays:45,log:[
  ['2026-11-29','Rebuilt the site around three parts: why it matters, the UAE’s stack, and build your own. Added what keeps the United States and China from 100%, and the UAE’s four levers (local projects, joint ventures, strategic investments, agreements and rules). Removed the Compare, Building blocks and Dependencies pages and rewrote technical terms in plain words. Revised the United States estimate from 92% to 89% to reflect its reliance on Taiwan for chip making. Replaced every citation of Tom’s Hardware, Wccftech, The Next Web and The Gulf Tape with accepted sources, and removed two claims that had no accepted source. Updated the MGX and Aligned entry: the deal was completed in July 2026. Added raw materials as a tenth layer, and the other AI models in use in the UAE.'],
  ['2026-11-29','Full audit of every source link and claim. Corrected the subsea cable entry, the Mubadala holding in GlobalFoundries (about 73%), the Khazna and Siemens source, and the wording on the G42, Cisco and AMD site. Added sources to every UAE organisation and every what-if event. Added Jais 3 and Falcon-Emirati.']
 ]};
@@ -1085,6 +1087,7 @@ function provHTML(p){return `<div class="hdr"><div><h3>${p.name}</h3><div class=
    {k:'host',n:'Runs in',what:'Where the computers are, and who runs them',o:{abroad:['A data centre in another country','Depends on the foreign provider, its home country’s law and the undersea cables.'],region:['A foreign company’s data centre in the UAE','Such as Microsoft, AWS or Oracle. The data stays here. The operator is foreign.'],operator:['A UAE-run government-grade cloud','Such as Core42, du Tech or e& enterprise, on foreign cloud software.'],owned:['A UAE-owned and UAE-run data centre','Such as Khazna’s. The building and operator are local.']}},
    {k:'chips',n:'Chips',what:'The processors doing the work',o:{one:['The fastest chips, from one supplier','Depends on Nvidia and on US export approval.'],multi:['Chips from more than one supplier','Such as Nvidia and AMD. Still made in Taiwan, still under US export approval.']}}];
   let st=Object.assign({},personas[0][1]), ov={}, synced=[];
+  const preMatch=i=>{const p=personas[i][1];return Object.keys(p).every(k=>st[k]===p[k]);};
   const BACK={app:{foreign:['team','none'],jv:['team','small'],uae:['team','skilled']},model:{api:['cap','best'],apilocal:['cap','best'],open:['cap','strong'],uae:['cap','arabic']},host:{abroad:['data','public'],region:['data','business'],operator:['data','gov']}};
   /* a layer changed by hand: keep the whole stack as it now stands, and move the matching answer on the left */
   function fromStack(k,v){ const cur=Object.assign({},derive(st),ov); cur[k]=v; const before=Object.assign({},st);
@@ -1145,7 +1148,7 @@ function provHTML(p){return `<div class="hdr"><div><h3>${p.name}</h3><div class=
     return {label,why,tier:c>=6?3:c<=2?1:2};
   }
   function draw(){
-    form.innerHTML=`<p class="synchint">Step 1 is your situation. Step 2 is the stack it points to, which you can change. Edit either side and the other updates to match.</p><div class="presets"><span class="lbl">Start as</span>${personas.map((p,i)=>`<button data-pre="${i}">${p[0]}</button>`).join('')}</div>`+
+    form.innerHTML=`<div class="presets"><span class="lbl">Start as</span>${personas.map((p,i)=>`<button class="${preMatch(i)?'on':''}" data-pre="${i}" aria-pressed="${preMatch(i)}">${p[0]}</button>`).join('')}</div>`+
       Q.map(q=>`<fieldset class="${synced.includes(q.k)?'sync':''}"><legend>${q.q}${synced.includes(q.k)?'<em>Updated to match your stack</em>':''}</legend><div class="opts">${q.o.map(o=>`<button class="opt ${st[q.k]===o[0]?'on':''}" data-q="${q.k}" data-o="${o[0]}" aria-pressed="${st[q.k]===o[0]}">${o[1]}<small>${o[2]}</small></button>`).join('')}</div></fieldset>`).join('');
     const rec=derive(st), d=Object.assign({},rec,ov), edited=Object.keys(ov).filter(k=>ov[k]!==rec[k]);
     const sc=[0,0,0,0]; Object.keys(d).forEach(k=>P[k][d[k]].forEach((v,i)=>sc[i]+=v));
