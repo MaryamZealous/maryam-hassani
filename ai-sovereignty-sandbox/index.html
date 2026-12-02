@@ -319,7 +319,11 @@ main.wrap{padding-bottom:88px;}
 @media (max-width:900px){.ttabs{grid-template-columns:1fr 1fr;} .ttabs button span{display:none;} .ttabs button b{font-size:15px;}}
 </style>
 </head>
-<body>
+<body data-page="AI Sovereignty Sandbox">
+<script>
+/* Site analytics. Skipped inside iframes so the preview on build.html doesn't count as a visit. */
+if (window.self === window.top) document.write('<script src="../analytics.js?v=2"><\/script>');
+</script>
 <header><div class="wrap bar">
   <div class="brand">AI Sovereignty Sandbox</div>
   <nav id="nav" aria-label="Sections">
@@ -1196,6 +1200,7 @@ document.getElementById('allNews').innerHTML=news.map(nrow).join('');
 
 /* ---------- navigation ---------- */
 const names=['stack','build','why','sources'], tools=['stack','build'];
+const SECTION_NAMES={stack:"The UAE's AI stack",build:'Build your own',why:'Why it matters',sources:'Sources'};
 function show(v,scroll){ if(!names.includes(v)) v='stack';
   const home=tools.includes(v);
   document.getElementById('v-home').classList.toggle('on',home);
@@ -1203,6 +1208,7 @@ function show(v,scroll){ if(!names.includes(v)) v='stack';
   document.getElementById('v-sources').classList.toggle('on',v==='sources');
   if(home){ tools.forEach(t=>document.getElementById('v-'+t).classList.toggle('on',t===v)); document.querySelectorAll('#ttabs button').forEach(b=>{b.classList.toggle('on',b.dataset.v===v); b.setAttribute('aria-selected',b.dataset.v===v);}); }
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  if(window.MA) window.MA.section(SECTION_NAMES[v]);
   if(scroll) window.scrollTo(0,0); }
 function go(v){show(v,true); try{history.replaceState(null,'','#'+v);}catch(e){}}
 document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',ev=>{ev.preventDefault(); go(b.dataset.v);}));
