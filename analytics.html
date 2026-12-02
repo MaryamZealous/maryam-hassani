@@ -87,11 +87,11 @@
     <div id="banner"></div>
     <div class="pages" id="pages"></div>
 
-    <p class="foot-note">Time is attention time: it only accrues while the browser tab is visible, and is credited to whichever section is on screen (or the active view, inside the Resilience Intelligence System). “Avg / view” divides a section’s total time by that page’s number of loads. Unique viewers are de-duplicated per page by a durable first-party id stored in the visitor’s browser — clearing site data or a fresh browser counts as new.</p>
+    <p class="foot-note">Time is attention time: it only accrues while the browser tab is visible, and is credited to whichever section is on screen (or the active view, inside the Resilience Intelligence System and the AI Sovereignty Sandbox). “Avg / view” divides a section’s total time by that page’s number of loads. Unique viewers are de-duplicated per page by a durable first-party id stored in the visitor’s browser — clearing site data or a fresh browser counts as new.</p>
   </div>
 
   <script>
-  var PAGE_ORDER = ["Home", "Learn", "Build", "Resilience Intelligence System"];
+  var PAGE_ORDER = ["Home", "Learn", "Build", "Resilience Intelligence System", "AI Sovereignty Sandbox"];
 
   function fmtDur(ms){
     var s = Math.round(ms/1000);
@@ -112,7 +112,10 @@
       "Welcome screen":{ms:88*11000,hits:88}, "Overview":{ms:88*74000,hits:86}, "Live signals":{ms:88*52000,hits:64},
       "Supply map":{ms:88*61000,hits:58}, "Dependencies":{ms:88*44000,hits:49}, "Cascade":{ms:88*38000,hits:37},
       "Scenarios":{ms:88*57000,hits:41}, "Sector responses":{ms:88*33000,hits:29}, "Control layer":{ms:88*21000,hits:18},
-      "How it works":{ms:88*46000,hits:33} } }
+      "How it works":{ms:88*46000,hits:33} } },
+    "AI Sovereignty Sandbox": { views:64, uniques:47, sections:{
+      "The UAE's AI stack":{ms:64*68000,hits:64}, "Build your own":{ms:64*54000,hits:38},
+      "Why it matters":{ms:64*29000,hits:22}, "Sources":{ms:64*12000,hits:14} } }
   }};
 
   function orderedPageNames(pages){
